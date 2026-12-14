@@ -1,0 +1,25 @@
+lsme 1.0.0 — list files you own
+
+USAGE
+    lsme [-h] [-r] [DIR]
+
+ARGUMENTS
+    DIR   Directory to inspect (default: current directory)
+
+OPTIONS
+    -h    Show this help and exit
+    -r    Recurse into subdirectories
+
+OUTPUT
+    One full path per line for every regular file or symlink in DIR
+    that is owned by the current user.  Output is sorted alphabetically.
+
+REQUIREMENTS
+    POSIX sh, find, sort, id
+
+EXAMPLE
+    lsme
+    lsme ~/Documents
+    lsme -r /var/log
+
+From the minds of IBM Bob & Daneyand...

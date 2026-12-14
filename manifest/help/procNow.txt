@@ -1,0 +1,47 @@
+
+procNow v1.0.0
+From the minds of IBM Bob & Daneyand
+
+NAME
+    procNow -- report total system CPU busyness
+
+SYNOPSIS
+    procNow [-h]
+
+DESCRIPTION
+    procNow samples all processor cores and prints a single integer between
+    0 and 100 representing how busy the system is right now.
+
+    0   means the CPU is completely idle — nothing is happening.
+    100 means every core is fully saturated — the system is maxed out.
+    50  means roughly half of all available CPU capacity is in use.
+
+    The value is computed as:
+        busy = 100 - idle_percent   (rounded to nearest integer)
+
+    All cores are included. The result reflects total system load, not any
+    single process or core.
+
+OUTPUT
+    A single integer on stdout. No percent sign. No labels. Just the number.
+    Suitable for use in scripts, prompts, dashboards, or any downstream tool.
+
+METHOD
+    macOS:  Runs `top -l 2 -n 0` to capture two CPU snapshots. The second
+            snapshot is used (the first is a cold baseline). The idle% is
+            extracted from the "CPU usage" line and subtracted from 100.
+
+    Linux:  Reads `/proc/stat` twice with a 1-second interval. Computes
+            the delta across all cpu* lines to derive real idle%.
+
+EXAMPLES
+    procNow
+    42
+
+    Load it into a variable:
+    LOAD=$(procNow)
+    echo "System is ${LOAD} percent busy"
+
+AUTHOR
+    From the minds of IBM Bob & Daneyand
+

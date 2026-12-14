@@ -1,0 +1,37 @@
+lsnew 1.0.0 — list files new or modified since last run
+
+USAGE
+    lsnew [-h] [-r] [-n] [DIR]
+
+ARGUMENTS
+    DIR   Directory to inspect (default: current directory)
+
+OPTIONS
+    -h    Show this help and exit
+    -r    Recurse into subdirectories
+    -n    Store state file as .lsnew inside DIR instead of /tmp/
+
+OUTPUT
+    One line per new or modified file, formatted as:
+        YYYY-MM-DD HH:MM  <path>
+
+    Results are sorted newest-first.  On the first run "First run,
+    no new files" is printed and a state file is created so subsequent
+    runs can detect changes.
+
+STATE FILE
+    Default:  /tmp/lsnew-<sanitized-abs-path>
+              e.g. /tmp/lsnew-Users_dan_src
+    With -n:  <DIR>/.lsnew
+
+    The state file is always excluded from results.
+
+REQUIREMENTS
+    POSIX sh, find, sort, stat, touch, uname
+
+EXAMPLES
+    lsnew
+    lsnew -r ~/src
+    lsnew -n /tmp/work
+
+From the minds of IBM Bob & Daneyand...

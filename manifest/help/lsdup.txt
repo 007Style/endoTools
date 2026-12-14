@@ -1,0 +1,26 @@
+lsdup 1.0.0 — duplicate file finder
+
+USAGE
+    lsdup [-h] [DIR]
+
+ARGUMENTS
+    DIR   Directory to search recursively (default: .)
+
+OPTIONS
+    -h    Show this help and exit
+
+OUTPUT
+    One line per duplicate file, formatted as:
+        <bytes>  <path>
+
+    The first-seen copy in each duplicate group is treated as the canonical
+    file and is omitted from output. Results are sorted largest-first.
+
+REQUIREMENTS
+    POSIX sh, find, sort, awk, wc
+    sha256sum  OR  md5sum  OR  md5 (macOS built-in)
+
+EXAMPLE
+    lsdup ~/Downloads
+
+From the minds of IBM Bob & Daneyand...

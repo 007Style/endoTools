@@ -1,0 +1,17 @@
+Usage: netping [OPTIONS] [host ...]
+
+Continuously ping one or more hosts and report latency and availability.
+
+Positional:
+  host ...                  One or more hostnames or IP addresses to ping
+
+Options:
+  --hosts-file <path>       File of hosts to ping (one per line, # comments)
+  --interval <ms>           Milliseconds between probes per host  [default: 1000]
+  --timeout <ms>            Milliseconds before a probe is declared lost  [default: 2000]
+  --count <n>               Stop after N probes per host (0 = run forever)  [default: 0]
+  --live                    Enable interactive ncurses dashboard
+  --on-change <cmd>         Shell command to run on host state change
+                            (env: NETPING_HOST, NETPING_STATUS, NETPING_RTT)
+  --version                 Print version and exit
+  --help                    Print this help and exit

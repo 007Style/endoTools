@@ -1,0 +1,25 @@
+lsnotme 1.0.0 — list files you do NOT own
+
+USAGE
+    lsnotme [-h] [-r] [DIR]
+
+ARGUMENTS
+    DIR   Directory to inspect (default: current directory)
+
+OPTIONS
+    -h    Show this help and exit
+    -r    Recurse into subdirectories
+
+OUTPUT
+    One full path per line for every regular file or symlink in DIR
+    that is NOT owned by the current user.  Output is sorted alphabetically.
+
+REQUIREMENTS
+    POSIX sh, find, sort, id
+
+EXAMPLE
+    lsnotme
+    lsnotme /etc
+    lsnotme -r /var/log
+
+From the minds of IBM Bob & Daneyand...

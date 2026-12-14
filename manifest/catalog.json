@@ -1,0 +1,1790 @@
+{
+  "bundle": "1.0.0",
+  "categories": [
+    "Network",
+    "Processes",
+    "Storage",
+    "Security",
+    "Scheduling",
+    "Dev",
+    "Utilities",
+    "Fun",
+    "Apps"
+  ],
+  "tools": [
+    {
+      "name": "brewwhy",
+      "title": "Why is it installed?",
+      "category": "Dev",
+      "lang": "go",
+      "emoji": "🍺",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "traits": {
+        "readonly": true
+      },
+      "args": [
+        {
+          "name": "PACKAGE",
+          "kind": "string",
+          "variadic": true
+        }
+      ],
+      "modes": [
+        {
+          "name": "explain",
+          "title": "Explain named packages",
+          "flags": [
+            "-json"
+          ],
+          "args": [
+            "PACKAGE"
+          ]
+        },
+        {
+          "name": "list",
+          "title": "List what needs attention",
+          "flags": [
+            "-a",
+            "-orphans",
+            "-s",
+            "-sort",
+            "-no-casks",
+            "-json"
+          ],
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "cachehog",
+      "title": "Cache hog finder",
+      "category": "Storage",
+      "lang": "go",
+      "emoji": "🐗",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "traits": {
+        "readonly": true
+      }
+    },
+    {
+      "name": "lsawake",
+      "title": "What is keeping me awake",
+      "category": "Utilities",
+      "lang": "go",
+      "emoji": "☕",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true
+    },
+    {
+      "name": "lsboot",
+      "title": "Startup items",
+      "category": "Scheduling",
+      "lang": "go",
+      "emoji": "🥾",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "traits": {
+        "exit_nonzero_means_finding": true
+      }
+    },
+    {
+      "name": "lscert",
+      "title": "Certificate checker",
+      "category": "Security",
+      "lang": "go",
+      "emoji": "📜",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "traits": {
+        "exit_nonzero_means_finding": true
+      },
+      "args": [
+        {
+          "name": "FILE",
+          "kind": "path",
+          "required": true,
+          "variadic": true,
+          "help": "PEM files to check"
+        }
+      ],
+      "modes": [
+        {
+          "name": "probe",
+          "title": "Probe a server",
+          "flags": [
+            "-w",
+            "-v",
+            "-days",
+            "-sni",
+            "-t",
+            "-j"
+          ],
+          "args": [
+            "HOST"
+          ]
+        },
+        {
+          "name": "local",
+          "title": "Every local listening port",
+          "flags": [
+            "-w",
+            "-v",
+            "-days",
+            "-t",
+            "-j"
+          ],
+          "fixed": [
+            "-l"
+          ],
+          "args": []
+        },
+        {
+          "name": "file",
+          "title": "Check PEM files",
+          "flags": [
+            "-w",
+            "-v",
+            "-days"
+          ],
+          "fixed": [
+            "-f"
+          ],
+          "args": [
+            "FILE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lscron",
+      "title": "Scheduled jobs",
+      "category": "Scheduling",
+      "lang": "go",
+      "emoji": "⏰",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true
+    },
+    {
+      "name": "lsdisk",
+      "title": "Disk space and health",
+      "category": "Storage",
+      "lang": "go",
+      "emoji": "💽",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "traits": {
+        "readonly": true,
+        "exit_nonzero_means_finding": true
+      },
+      "health": [
+        "-w"
+      ]
+    },
+    {
+      "name": "lskeys",
+      "title": "SSH and GPG keys",
+      "category": "Security",
+      "lang": "go",
+      "emoji": "🔑",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "traits": {
+        "readonly": true,
+        "exit_nonzero_means_finding": true
+      },
+      "health": [
+        "-w"
+      ]
+    },
+    {
+      "name": "lslimit",
+      "title": "Open-file limits",
+      "category": "Processes",
+      "lang": "go",
+      "emoji": "📏",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true
+    },
+    {
+      "name": "lsperm",
+      "title": "Privacy permissions",
+      "category": "Security",
+      "lang": "go",
+      "emoji": "🔐",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "traits": {
+        "readonly": true
+      }
+    },
+    {
+      "name": "lsrepos",
+      "title": "Git repos at risk",
+      "category": "Dev",
+      "lang": "go",
+      "emoji": "📦",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "traits": {
+        "readonly": true,
+        "exit_nonzero_means_finding": true
+      },
+      "health": [
+        "-w"
+      ]
+    },
+    {
+      "name": "lsrosetta",
+      "title": "Rosetta 2 audit",
+      "category": "Processes",
+      "lang": "go",
+      "emoji": "🪨",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "modes": [
+        {
+          "name": "running",
+          "title": "Processes running under Rosetta",
+          "flags": [],
+          "args": []
+        },
+        {
+          "name": "apps",
+          "title": "Installed Intel-only apps",
+          "flags": [
+            "-d",
+            "-u"
+          ],
+          "fixed": [
+            "-i"
+          ],
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "lsroute",
+      "title": "Why does traffic go that way",
+      "category": "Network",
+      "lang": "go",
+      "emoji": "🧭",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true,
+      "traits": {
+        "readonly": true
+      },
+      "modes": [
+        {
+          "name": "explain",
+          "title": "Explain the route to a host",
+          "flags": [
+            "-no-dns"
+          ],
+          "args": [
+            "HOST"
+          ]
+        },
+        {
+          "name": "overview",
+          "title": "Interfaces and routes",
+          "flags": [
+            "-a"
+          ],
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "lssign",
+      "title": "Code-signing audit",
+      "category": "Security",
+      "lang": "go",
+      "emoji": "✍️",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true
+    },
+    {
+      "name": "lsunix",
+      "title": "Unix sockets",
+      "category": "Network",
+      "lang": "go",
+      "emoji": "🔌",
+      "version": "1.0.0",
+      "preset": "go",
+      "spec": true
+    },
+    {
+      "name": "lsfd",
+      "title": "Open files per process",
+      "category": "Processes",
+      "lang": "shell",
+      "emoji": "📂",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsfd"
+      ],
+      "summary": "List open files and descriptors per process, and find who holds a file or volume",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsenv",
+        "lsports"
+      ]
+    },
+    {
+      "name": "lsenv",
+      "title": "Process environments",
+      "category": "Processes",
+      "lang": "shell",
+      "emoji": "🌱",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsenv"
+      ],
+      "summary": "Inspect and diff the environment variables of running processes",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsfd"
+      ],
+      "args": [
+        {
+          "name": "TARGET",
+          "kind": "string",
+          "required": true,
+          "help": "A process id or a process name"
+        },
+        {
+          "name": "TARGET2",
+          "kind": "string",
+          "required": true,
+          "help": "The second process to compare"
+        }
+      ],
+      "modes": [
+        {
+          "name": "show",
+          "title": "Show one process",
+          "flags": [
+            "-x",
+            "-n",
+            "-g"
+          ],
+          "args": [
+            "TARGET"
+          ]
+        },
+        {
+          "name": "diff",
+          "title": "Compare two processes",
+          "flags": [
+            "-x",
+            "-g"
+          ],
+          "fixed": [
+            "-d"
+          ],
+          "args": [
+            "TARGET",
+            "TARGET2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lsdns",
+      "title": "DNS lookups per process",
+      "category": "Network",
+      "lang": "shell",
+      "emoji": "🔎",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsdns"
+      ],
+      "summary": "See which processes are doing DNS lookups, live or from the log",
+      "platforms": {
+        "macos": "full",
+        "linux": "partial"
+      },
+      "platform_notes": {
+        "linux": "Live data is macOS only. Analysing a saved log with -f works anywhere."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsroute",
+        "lsports"
+      ],
+      "modes": [
+        {
+          "name": "summary",
+          "title": "Summary per process",
+          "flags": [
+            "-l",
+            "-c",
+            "-p"
+          ],
+          "args": []
+        },
+        {
+          "name": "lookups",
+          "title": "Individual lookups",
+          "flags": [
+            "-l",
+            "-c",
+            "-p"
+          ],
+          "fixed": [
+            "-e"
+          ],
+          "args": []
+        },
+        {
+          "name": "watch",
+          "title": "Live stream",
+          "flags": [
+            "-c",
+            "-p"
+          ],
+          "fixed": [
+            "-w"
+          ],
+          "args": []
+        },
+        {
+          "name": "names",
+          "title": "Live stream with real hostnames (root)",
+          "flags": [
+            "-c",
+            "-p"
+          ],
+          "fixed": [
+            "-n"
+          ],
+          "args": [],
+          "sudo": true
+        },
+        {
+          "name": "file",
+          "title": "Analyse a saved log",
+          "flags": [
+            "-f",
+            "-e"
+          ],
+          "required": [
+            "-f"
+          ],
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "lsports",
+      "title": "Open TCP and UDP ports",
+      "category": "Network",
+      "lang": "shell",
+      "emoji": "🔌",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsports"
+      ],
+      "summary": "List all open TCP and UDP ports with the owning process",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lstcp",
+        "lsudp",
+        "lsunix"
+      ]
+    },
+    {
+      "name": "lstcp",
+      "title": "Open TCP ports",
+      "category": "Network",
+      "lang": "shell",
+      "emoji": "🔗",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lstcp"
+      ],
+      "summary": "List all open TCP ports with the owning process",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsports",
+        "lsudp"
+      ]
+    },
+    {
+      "name": "lsudp",
+      "title": "Open UDP ports",
+      "category": "Network",
+      "lang": "shell",
+      "emoji": "📡",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsudp"
+      ],
+      "summary": "List all open UDP ports with the owning process",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsports",
+        "lstcp"
+      ]
+    },
+    {
+      "name": "lsme",
+      "title": "Files I own",
+      "category": "Storage",
+      "lang": "shell",
+      "emoji": "🙋",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsme"
+      ],
+      "summary": "List files owned by the current user",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsnotme",
+        "lswho",
+        "lsyou"
+      ]
+    },
+    {
+      "name": "lsnotme",
+      "title": "Files I do not own",
+      "category": "Storage",
+      "lang": "shell",
+      "emoji": "🙅",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsnotme"
+      ],
+      "summary": "List files not owned by the current user",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsme",
+        "lswho",
+        "lsyou"
+      ]
+    },
+    {
+      "name": "lsnew",
+      "title": "New and changed files",
+      "category": "Storage",
+      "lang": "shell",
+      "emoji": "🆕",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsnew"
+      ],
+      "summary": "List files that are new or modified since the last run",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "see_also": [
+        "dirwatch"
+      ]
+    },
+    {
+      "name": "lsyou",
+      "title": "Files owned by a user",
+      "category": "Storage",
+      "lang": "shell",
+      "emoji": "🔍",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsyou"
+      ],
+      "summary": "List files owned by a named user",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsme",
+        "lsnotme",
+        "lswho"
+      ]
+    },
+    {
+      "name": "lswho",
+      "title": "Who owns these files",
+      "category": "Storage",
+      "lang": "shell",
+      "emoji": "👤",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lswho"
+      ],
+      "summary": "List the unique file owners in a directory",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsme",
+        "lsnotme",
+        "lsyou"
+      ]
+    },
+    {
+      "name": "lsdup",
+      "title": "Duplicate file finder",
+      "category": "Storage",
+      "lang": "shell",
+      "emoji": "👯",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "lsdup"
+      ],
+      "summary": "Find duplicate files by size, then by checksum",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      }
+    },
+    {
+      "name": "dirwatch",
+      "title": "Directory watcher",
+      "category": "Storage",
+      "lang": "shell",
+      "emoji": "👁️",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "dirwatch"
+      ],
+      "summary": "Watch a directory and log file changes in real time",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true,
+        "long_running": true
+      },
+      "see_also": [
+        "lsnew"
+      ]
+    },
+    {
+      "name": "procNow",
+      "title": "CPU busyness",
+      "category": "Processes",
+      "lang": "shell",
+      "emoji": "🌡️",
+      "version": "1.0.0",
+      "preset": "shell",
+      "help": [
+        "procNow"
+      ],
+      "summary": "One number: how busy the whole CPU is right now, from 0 to 100",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "traits": {
+        "readonly": true
+      },
+      "usage": "procNow [-h]",
+      "see_also": [
+        "pulse",
+        "dtop"
+      ]
+    },
+    {
+      "name": "banner",
+      "title": "Big block text",
+      "category": "Fun",
+      "lang": "c",
+      "emoji": "🔠",
+      "version": "1.0.0",
+      "summary": "Print text as large block characters",
+      "help": [
+        "banner"
+      ],
+      "usage": "banner [OPTIONS] [TEXT...]",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has a macOS build only. The source is POSIX C99.",
+        "windows": "The release has a macOS build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "banner-{version}-{os}-{arch}.zip",
+        "checksums": "SHA256SUMS.txt",
+        "arch_names": {
+          "amd64": "x86_64"
+        },
+        "bins": [
+          {
+            "path": "banner",
+            "name": "banner"
+          }
+        ]
+      },
+      "flags": [
+        {
+          "flag": "--color",
+          "kind": "enum",
+          "arg": "NAME",
+          "help": "ANSI color",
+          "choices": [
+            "red",
+            "green",
+            "yellow",
+            "blue",
+            "magenta",
+            "cyan",
+            "white",
+            "bright_red",
+            "bright_green",
+            "bright_yellow",
+            "bright_blue",
+            "bright_magenta",
+            "bright_cyan",
+            "bright_white"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "TEXT",
+          "kind": "string",
+          "variadic": true,
+          "help": "Text to print (read from stdin when omitted)"
+        }
+      ],
+      "see_also": [
+        "cowntdown"
+      ]
+    },
+    {
+      "name": "cowntdown",
+      "title": "Terminal countdown",
+      "category": "Fun",
+      "lang": "c",
+      "emoji": "⏳",
+      "version": "1.0.0",
+      "summary": "A showy terminal countdown timer with colours, glitches and an explosion",
+      "help": [
+        "cowntdown"
+      ],
+      "usage": "cowntdown [OPTIONS] <time>",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has an Apple Silicon build only.",
+        "windows": "The release has an Apple Silicon build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "cowntdown-{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "cowntdown",
+            "name": "cowntdown"
+          }
+        ]
+      },
+      "args": [
+        {
+          "name": "TIME",
+          "kind": "string",
+          "required": true,
+          "help": "Seconds, MM:SS or H:MM:SS"
+        }
+      ],
+      "traits": {
+        "long_running": true
+      },
+      "see_also": [
+        "banner"
+      ]
+    },
+    {
+      "name": "dtop",
+      "title": "Quiet-network process finder",
+      "category": "Processes",
+      "lang": "python",
+      "emoji": "📉",
+      "version": "1.0.0",
+      "summary": "Find processes with very infrequent network activity, using a self-adjusting window",
+      "help": [
+        "dtop"
+      ],
+      "platforms": {
+        "macos": "full",
+        "linux": "partial",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Works from parser and engine tests. The author notes it needs field testing on real Linux.",
+        "windows": "Windows exposes no per-process byte counters, so dtop infers activity from new connections."
+      },
+      "install": {
+        "kind": "wheel",
+        "asset": "ddtop-{version}-py3-none-any.whl",
+        "checksums": "SHA256SUMS.txt",
+        "package": "ddtop",
+        "python": ">=3.10",
+        "bins": [
+          {
+            "path": "dtop",
+            "name": "dtop"
+          }
+        ]
+      },
+      "traits": {
+        "long_running": true
+      },
+      "see_also": [
+        "pulse",
+        "procNow"
+      ]
+    },
+    {
+      "name": "gitPulse",
+      "title": "Git health dashboard",
+      "category": "Dev",
+      "lang": "python",
+      "emoji": "💓",
+      "version": "1.0.0",
+      "summary": "One colourful screen showing every repo that is dirty, ahead, behind or stale",
+      "help": [
+        "gitPulse"
+      ],
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has an Apple Silicon build only.",
+        "windows": "The release has an Apple Silicon build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "gitPulse-{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "{base}/gitPulse",
+            "name": "gitPulse"
+          }
+        ]
+      },
+      "see_also": [
+        "lsrepos"
+      ]
+    },
+    {
+      "name": "netPing",
+      "title": "Network ping monitor",
+      "category": "Network",
+      "lang": "cpp",
+      "emoji": "📶",
+      "version": "1.0.0",
+      "summary": "Ping several hosts at once and watch latency and loss, with a live dashboard",
+      "help": [
+        "netPing"
+      ],
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has an Apple Silicon build only.",
+        "windows": "The release has an Apple Silicon build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "netping-{version}-{os}-{arch}.tar.gz",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "netping",
+            "name": "netping"
+          }
+        ]
+      },
+      "usage": "netping [OPTIONS] [host ...]",
+      "args": [
+        {
+          "name": "host",
+          "kind": "host",
+          "variadic": true,
+          "help": "Hosts to ping"
+        }
+      ],
+      "traits": {
+        "long_running": true
+      },
+      "see_also": [
+        "lsroute",
+        "lsports"
+      ]
+    },
+    {
+      "name": "piKill",
+      "title": "Compute pi forever",
+      "category": "Fun",
+      "lang": "go",
+      "emoji": "🥧",
+      "version": "1.2",
+      "summary": "Compute the digits of pi as fast as possible, until you stop it",
+      "help": [
+        "piKill"
+      ],
+      "usage": "piKill [flags]",
+      "platforms": {
+        "macos": "full",
+        "linux": "full",
+        "windows": "full"
+      },
+      "install": {
+        "kind": "bare",
+        "tag": "v{version}",
+        "checksums": "digest",
+        "asset_by_os": {
+          "macos": "piKill-{version}-macos-{arch}",
+          "linux": "piKill-{version}-linux-{arch}",
+          "windows": "piKill-{version}-windows-{arch}{exe}"
+        },
+        "exclude": [
+          "windows/arm64"
+        ],
+        "bins": [
+          {
+            "name": "piKill"
+          }
+        ]
+      },
+      "traits": {
+        "long_running": true
+      },
+      "see_also": [
+        "piKillView"
+      ]
+    },
+    {
+      "name": "endoshell",
+      "title": "File manager",
+      "category": "Utilities",
+      "lang": "rust",
+      "emoji": "🗂️",
+      "version": "1.0.0",
+      "summary": "A modern text-mode file manager inspired by MS-DOS Shell",
+      "help": [
+        "endoshell"
+      ],
+      "usage": "endoshell [OPTIONS] [PATH]",
+      "platforms": {
+        "macos": "full",
+        "linux": "full"
+      },
+      "platform_notes": {
+        "linux": "x86_64 only. The release has no Linux arm64 build.",
+        "windows": "The README lists Windows, but the release has no Windows build."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "endoshell-{os}-{arch}.tar.gz",
+        "checksums": "digest",
+        "arch_names": {
+          "amd64": "x86_64"
+        },
+        "targets": [
+          "macos/arm64",
+          "macos/amd64",
+          "linux/amd64"
+        ],
+        "bins": [
+          {
+            "path": "{base}",
+            "name": "endoshell"
+          }
+        ]
+      },
+      "traits": {
+        "long_running": true
+      }
+    },
+    {
+      "name": "procTree",
+      "title": "Process and thread tree",
+      "category": "Processes",
+      "lang": "swift",
+      "emoji": "🌳",
+      "version": "1.0.0",
+      "summary": "A live, animated tree of every process and thread",
+      "usage": "procTree",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "procTree-{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "{base}/procTree",
+            "name": "procTree"
+          }
+        ]
+      },
+      "traits": {
+        "long_running": true
+      },
+      "notes": "Run it with sudo for full thread detail.",
+      "see_also": [
+        "pulse",
+        "dtop"
+      ]
+    },
+    {
+      "name": "procWatch",
+      "title": "Process start and stop monitor",
+      "category": "Processes",
+      "lang": "swift",
+      "emoji": "👀",
+      "version": "1.0.0",
+      "summary": "Log a timestamped line whenever a named process starts or stops",
+      "help": [
+        "procWatch"
+      ],
+      "usage": "procWatch [--interval <seconds>] <ProcessName> [ProcessName ...]",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "procWatch-{version}-{os}-universal.zip",
+        "checksums": "SHA256SUMS.txt",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "bins": [
+          {
+            "path": "procWatch",
+            "name": "procWatch"
+          }
+        ]
+      },
+      "args": [
+        {
+          "name": "ProcessName",
+          "kind": "string",
+          "variadic": true,
+          "help": "Process names to watch (exact match). Read from the config file when omitted"
+        }
+      ],
+      "traits": {
+        "readonly": true,
+        "long_running": true
+      },
+      "see_also": [
+        "procNow",
+        "pulse"
+      ]
+    },
+    {
+      "name": "pulse",
+      "title": "System status dashboard",
+      "category": "Processes",
+      "lang": "swift",
+      "emoji": "💗",
+      "version": "1.0.0",
+      "summary": "A live, good-looking system status dashboard in the terminal",
+      "usage": "pulse",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "pulse-v{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "pulse",
+            "name": "pulse"
+          }
+        ]
+      },
+      "traits": {
+        "readonly": true,
+        "long_running": true
+      },
+      "see_also": [
+        "procTree",
+        "dtop",
+        "procNow"
+      ]
+    },
+    {
+      "name": "qcrypt",
+      "title": "Quantum-safe file encryption",
+      "category": "Security",
+      "lang": "c",
+      "emoji": "🛡️",
+      "version": "1.0.0",
+      "summary": "Encrypt files and folders with ML-KEM-768, Argon2id and AES-256-GCM; no Homebrew needed",
+      "help": [
+        "qencrypt",
+        "qdecrypt"
+      ],
+      "usage": "qencrypt [options] <input> [output]\nqdecrypt [options] <input> [output]",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has an Apple Silicon build only.",
+        "windows": "The release has an Apple Silicon build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "qcrypt-v{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "qencrypt",
+            "name": "qencrypt"
+          },
+          {
+            "path": "qdecrypt",
+            "name": "qdecrypt"
+          }
+        ]
+      },
+      "modes": [
+        {
+          "name": "encrypt",
+          "title": "Encrypt",
+          "flags": [
+            "-s",
+            "-p",
+            "-o"
+          ],
+          "args": [
+            "input",
+            "output"
+          ],
+          "bin": "qencrypt"
+        },
+        {
+          "name": "decrypt",
+          "title": "Decrypt",
+          "flags": [
+            "-p",
+            "-o"
+          ],
+          "args": [
+            "input",
+            "output"
+          ],
+          "bin": "qdecrypt"
+        }
+      ]
+    },
+    {
+      "name": "qrTxtGen",
+      "title": "QR codes in the terminal",
+      "category": "Utilities",
+      "lang": "python",
+      "emoji": "🔳",
+      "version": "1.0.0",
+      "summary": "Turn text or a URL into a QR code you can scan from the terminal",
+      "help": [
+        "qrTxtGen"
+      ],
+      "platforms": {
+        "macos": "full",
+        "linux": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "A Python wheel. The bundle build did not run it on Linux.",
+        "windows": "A Python wheel. The bundle build did not run it on Windows."
+      },
+      "install": {
+        "kind": "wheel",
+        "asset": "qrtxtgen-{version}-py3-none-any.whl",
+        "checksums": "SHA256SUMS.txt",
+        "package": "qrtxtgen",
+        "python": ">=3.9",
+        "bins": [
+          {
+            "path": "qrTxtGen",
+            "name": "qrTxtGen"
+          }
+        ]
+      }
+    },
+    {
+      "name": "solveDaCube",
+      "title": "Rubik's Cube solver",
+      "category": "Fun",
+      "lang": "python",
+      "emoji": "🧊",
+      "version": "1.0.0",
+      "summary": "An interactive text-mode Rubik's Cube solver using Kociemba's two-phase algorithm",
+      "help": [
+        "solveDaCube"
+      ],
+      "platforms": {
+        "macos": "full",
+        "linux": "partial",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Needs a C compiler to build its solver extension (build-essential and python3-dev on Debian).",
+        "windows": "Needs the Visual Studio Build Tools to build its solver extension."
+      },
+      "install": {
+        "kind": "wheel",
+        "asset": "solvedacube-{version}-py3-none-any.whl",
+        "checksums": "SHA256SUMS.txt",
+        "package": "solveDaCube",
+        "python": ">=3.10",
+        "bins": [
+          {
+            "path": "solveDaCube",
+            "name": "solveDaCube"
+          }
+        ]
+      },
+      "traits": {
+        "long_running": true
+      }
+    },
+    {
+      "name": "beeMon",
+      "title": "beeMon",
+      "category": "Apps",
+      "lang": "swift",
+      "emoji": "🐝",
+      "version": "1.0.2",
+      "kind": "gui",
+      "summary": "Menu-bar system monitor: CPU per core, memory and network, with a sparkline",
+      "usage": "open -a beeMon",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "beeMon-v{version}.dmg",
+        "checksums": "digest",
+        "app": "beeMon.app",
+        "targets": [
+          "macos/arm64"
+        ],
+        "min_macos": "13.0"
+      }
+    },
+    {
+      "name": "diskPulse",
+      "title": "DiskPulse",
+      "category": "Apps",
+      "lang": "swift",
+      "emoji": "💿",
+      "version": "1.0.2",
+      "kind": "gui",
+      "summary": "Real-time disk activity in the menu bar",
+      "usage": "open -a DiskPulse",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "DiskPulse-{version}.dmg",
+        "checksums": "digest",
+        "app": "DiskPulse.app",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "min_macos": "13.0"
+      }
+    },
+    {
+      "name": "portWatch",
+      "title": "PortWatch",
+      "category": "Apps",
+      "lang": "swift",
+      "emoji": "🛰️",
+      "version": "1.0",
+      "kind": "gui",
+      "summary": "Menu-bar monitor for open ports and who owns them",
+      "usage": "open -a PortWatch",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "PortWatch-{version}.dmg",
+        "checksums": "digest",
+        "app": "PortWatch.app",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "min_macos": "13.0"
+      }
+    },
+    {
+      "name": "memSnap",
+      "title": "memSnap",
+      "category": "Apps",
+      "lang": "swift",
+      "emoji": "🧠",
+      "version": "1.0.2",
+      "kind": "gui",
+      "summary": "Menu-bar memory-pressure monitor with kill rules and notifications",
+      "usage": "open -a memSnap",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "memSnap-{version}.dmg",
+        "checksums": "digest",
+        "app": "memSnap.app",
+        "targets": [
+          "macos/arm64"
+        ],
+        "min_macos": "13.0"
+      }
+    },
+    {
+      "name": "clipVault",
+      "title": "ClipVault",
+      "category": "Apps",
+      "lang": "swift",
+      "emoji": "📋",
+      "version": "1.0.0",
+      "kind": "gui",
+      "summary": "Clipboard history in the menu bar, kept only in memory",
+      "usage": "open -a ClipVault",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "ClipVault-{version}.dmg",
+        "checksums": "digest",
+        "app": "ClipVault.app",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "min_macos": "13.0"
+      }
+    },
+    {
+      "name": "beeKey",
+      "title": "beeKey",
+      "category": "Apps",
+      "lang": "swift",
+      "emoji": "⌨️",
+      "version": "1.0.1",
+      "kind": "gui",
+      "summary": "Mechanical-keyboard sounds and a live typing-speed meter in the menu bar",
+      "usage": "open -a beeKey",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "beeKey-{version}.dmg",
+        "checksums": "digest",
+        "app": "beeKey.app",
+        "targets": [
+          "macos/arm64"
+        ],
+        "min_macos": "13.0"
+      }
+    },
+    {
+      "name": "nBeeMon",
+      "title": "nBeeMon",
+      "category": "Apps",
+      "lang": "swift",
+      "emoji": "📊",
+      "version": "1.0.0",
+      "kind": "gui",
+      "summary": "A SwiftUI performance monitor in the spirit of nmon",
+      "usage": "open -a nBeeMon",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "nBeeMon-1.0.dmg",
+        "checksums": "digest",
+        "app": "nBeeMon.app",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "min_macos": "13.0"
+      }
+    },
+    {
+      "name": "honeydue-cal-sync",
+      "title": "HoneyDue Calendar Sync",
+      "category": "Apps",
+      "lang": "swift",
+      "emoji": "🍯",
+      "version": "1.0.8",
+      "kind": "gui",
+      "summary": "Sync work calendar blocks to a personal calendar with no meeting details",
+      "usage": "open -a HoneyDueCalSync",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "HoneyDue-Calendar-Sync-{version}.dmg",
+        "checksums": "digest",
+        "app": "HoneyDueCalSync.app",
+        "targets": [
+          "macos/arm64"
+        ]
+      }
+    },
+    {
+      "name": "beeTerm",
+      "title": "beeTerm",
+      "category": "Apps",
+      "lang": "swift",
+      "emoji": "🖥️",
+      "version": "1.0.0",
+      "kind": "gui",
+      "summary": "An iTerm2 fork with a small local model that comments on your terminal",
+      "usage": "open -a beeTerm",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "beeTerm-{version}.dmg",
+        "checksums": "digest",
+        "app": "beeTerm.app",
+        "targets": [
+          "macos/arm64"
+        ],
+        "min_macos": "13.0"
+      }
+    },
+    {
+      "name": "procThumper",
+      "title": "procThumper",
+      "category": "Apps",
+      "lang": "python",
+      "emoji": "🔥",
+      "version": "1.0.0",
+      "kind": "gui",
+      "summary": "A CPU, GPU and AI stress-test tool with a live Qt window",
+      "usage": "open -a procThumper",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only.",
+        "macos": "The release is Apple Silicon only. The README says the tool is cross-platform, but no other build is published."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "procThumper-v{version}-macOS.dmg",
+        "checksums": "digest",
+        "app": "procThumper.app",
+        "targets": [
+          "macos/arm64"
+        ],
+        "min_macos": "12.0"
+      }
+    },
+    {
+      "name": "solarView",
+      "title": "solarView",
+      "category": "Apps",
+      "lang": "python",
+      "emoji": "☀️",
+      "version": "1.0.0",
+      "kind": "gui",
+      "summary": "Live SolarEdge inverter and battery monitoring over Modbus TCP",
+      "usage": "open -a solarView",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only.",
+        "macos": "The disk image also holds an Install.command and a READ ME FIRST file."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "solarView-{version}-macos-arm64.dmg",
+        "checksums": "digest",
+        "app": "solarView.app",
+        "targets": [
+          "macos/arm64"
+        ]
+      }
+    },
+    {
+      "name": "piKillView",
+      "title": "piKill viewer",
+      "category": "Apps",
+      "lang": "go",
+      "emoji": "🥧",
+      "version": "1.1",
+      "kind": "gui",
+      "summary": "A window that shows pi being computed",
+      "usage": "piKillView",
+      "platforms": {
+        "macos": "full",
+        "linux": "full",
+        "windows": "full"
+      },
+      "platform_notes": {
+        "linux": "Built by the project's CI. The bundle build did not run it.",
+        "windows": "Built by the project's CI. The bundle build did not run it."
+      },
+      "install": {
+        "kind": "bare",
+        "tag": "v{version}",
+        "checksums": "digest",
+        "asset_by_os": {
+          "macos": "piKillView-{version}-macos-{arch}",
+          "linux": "piKillView-linux-{arch}",
+          "windows": "piKillView-windows-{arch}{exe}"
+        },
+        "exclude": [
+          "windows/arm64"
+        ],
+        "bins": [
+          {
+            "name": "piKillView"
+          }
+        ]
+      },
+      "see_also": [
+        "piKill"
+      ]
+    },
+    {
+      "name": "PPC2ARM",
+      "title": "PPC2ARM",
+      "category": "Apps",
+      "lang": "python",
+      "emoji": "🏛️",
+      "version": "1.0.0",
+      "kind": "gui",
+      "summary": "A PowerPC to ARM instruction picker, in a retro ISA-museum style",
+      "usage": "open -a PPC2ARM",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "app",
+        "asset": "PPC2ARM-{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "app": "PPC2ARM.app",
+        "targets": [
+          "macos/arm64"
+        ]
+      }
+    }
+  ]
+}

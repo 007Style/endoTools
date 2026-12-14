@@ -1,0 +1,15 @@
+Usage: qdecrypt [options] <input> [output]
+
+Arguments:
+  <input>      .qenc file to decrypt (or first chunk: foo.qenc.001)
+  [output]     Output path (optional; default: strip .qenc suffix)
+
+Options:
+  -p <pass>    Password (overrides QCRYPT_PASSWORD env var)
+  -o <output>  Explicit output path
+  -h           Show this help
+
+Password sources (same priority order as qencrypt; single prompt)
+
+Chunk detection:
+  If <input> ends in .qenc.NNN, all numbered chunks are read in order.

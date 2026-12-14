@@ -1,0 +1,45 @@
+lsfd 1.0.0 — list open files and file descriptors per process
+
+USAGE
+    lsfd [-h] [-V] [-a] [-n] [-r] [-s] [-p PID] [-c NAME] [-u USER]
+         [-t TYPE] [-w PATH] [-D DIR]
+
+OPTIONS
+    -h        Show this help and exit
+    -V        Show version and exit
+    -a        Include cwd/rtd/txt/mem entries (default: real descriptors only)
+    -n        Network sockets only (IPv4 / IPv6)
+    -r        Regular files only (type REG)
+    -s        Summary: descriptor count per process, busiest first
+    -p PID    Only this process id (comma-separated list allowed)
+    -c NAME   Only processes whose command contains NAME (case-insensitive)
+    -u USER   Only processes owned by USER (login name or uid)
+    -t TYPE   Only this file type: REG DIR CHR IPv4 IPv6 unix PIPE KQUEUE ...
+    -w PATH   Who has PATH open?  PATH may be a file or a mount point /
+              volume (answers "what is stopping this disk from ejecting?")
+    -D DIR    Who has anything open under DIR?  (recursive; can be slow)
+
+OUTPUT
+    Columnar table with one row per open descriptor:
+        PID  PROCESS  USER  FD  TYPE  NAME
+
+    FD shows the descriptor number plus access mode (r, w, u = read/write).
+    Color-coded when connected to a TTY: network cyan, regular files plain,
+    directories blue, pipes/sockets/devices yellow.
+
+    Selectors (-p -u -w -D) are combined with AND.  -w and -D imply -a.
+
+REQUIREMENTS
+    POSIX sh, awk, sort, lsof (macOS built-in; most Linux distros)
+    Seeing other users' processes requires root: sudo lsfd ...
+
+EXAMPLES
+    lsfd -p 1234              # everything process 1234 has open
+    lsfd -c chrome -n         # network connections held by Chrome
+    lsfd -w /Volumes/Backup   # why won't this disk eject?
+    lsfd -w ~/notes.txt       # who has this file open?
+    lsfd -D ~/Projects        # anything open under a directory tree
+    lsfd -s | head            # descriptor-leak hunting: busiest processes
+    lsfd -r -u "$USER"        # regular files I currently have open
+
+From the minds of IBM Bob & Daneyand...

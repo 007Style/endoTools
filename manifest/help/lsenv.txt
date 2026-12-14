@@ -1,0 +1,53 @@
+lsenv 1.0.0 — inspect and diff the environment of running processes
+
+USAGE
+    lsenv [-x] [-n] [-g PATTERN] TARGET
+    lsenv [-x] [-g PATTERN] -d TARGET1 TARGET2
+
+TARGET
+    A process id (e.g. 1234) or a process name (e.g. node).  A name that
+    matches more than one process is an error; the candidates are listed so
+    you can pick a pid.
+
+OPTIONS
+    -h          Show this help and exit
+    -V          Show version and exit
+    -d          Diff the environments of two processes
+    -g PATTERN  Only variables whose NAME matches PATTERN (extended regex,
+                case-insensitive), e.g. -g '^(PATH|HOME)$'  or  -g proxy
+    -n          Print variable names only (single-process mode)
+    -x          Reveal values of secret-looking variables (TOKEN, SECRET,
+                PASSWORD, KEY, ...).  They are masked by default.
+
+OUTPUT
+    Single process:  NAME=value lines, sorted, exactly like env(1) — safe to
+                     pipe into grep, diff, or a file.  A one-line banner goes
+                     to stderr when connected to a terminal.
+
+    Diff mode:       -  NAME=value      only in TARGET1   (red)
+                     +  NAME=value      only in TARGET2   (green)
+                     ~  NAME            value differs     (yellow)
+                        < value in TARGET1
+                        > value in TARGET2
+                     Exit status is 0 when identical, 1 when they differ,
+                     2 on error.
+
+REQUIREMENTS
+    POSIX sh, awk, sort, ps; pgrep for name lookup.
+    macOS: environment is read with 'ps eww'.  Linux: /proc/PID/environ.
+    You can only read processes you own (or any process, as root).
+
+LIMITS
+    macOS: 'ps eww' prints arguments and environment on one line, so a value
+    that itself contains " NAME=" is ambiguous and may be split in two.
+    Protected system binaries (SIP) never expose their environment.
+
+EXAMPLES
+    lsenv 1234
+    lsenv node -g path
+    lsenv -n $$
+    lsenv -d 1234 5678             # why does it work in one process only?
+    lsenv -d Terminal MyApp -g '^(PATH|LANG|HOME)$'
+    lsenv 1234 | grep -i proxy
+
+From the minds of IBM Bob & Daneyand...

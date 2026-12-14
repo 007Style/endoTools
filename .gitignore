@@ -1,0 +1,6 @@
+# scratch space (AGENTS.md: use ./tmp, never /tmp)
+tmp/
+# build output
+dist/
+/endy
+.DS_Store

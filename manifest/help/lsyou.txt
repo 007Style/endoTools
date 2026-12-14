@@ -1,0 +1,28 @@
+lsyou 1.0.0 — list files owned by a named user
+
+USAGE
+    lsyou [-h] [-r] USERNAME [DIR]
+
+ARGUMENTS
+    USERNAME  The POSIX username to search for (required)
+    DIR       Directory to inspect (default: current directory)
+
+OPTIONS
+    -h    Show this help and exit
+    -r    Recurse into subdirectories
+
+OUTPUT
+    One full path per line for every regular file or symlink in DIR
+    that is owned by USERNAME.  Output is sorted alphabetically.
+    If USERNAME does not exist on this system, an error is printed
+    to stderr and the command exits with status 1.
+
+REQUIREMENTS
+    POSIX sh, find, sort, id
+
+EXAMPLE
+    lsyou daneyand
+    lsyou daneyand ~/Documents
+    lsyou -r daneyand /var/log
+
+From the minds of IBM Bob & Daneyand...

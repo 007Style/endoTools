@@ -1,0 +1,14 @@
+Usage: ./banner_bin [OPTIONS] [TEXT...]
+       echo TEXT | ./banner_bin [OPTIONS]
+
+Print TEXT as large block characters.
+
+Options:
+  --color <name>   ANSI color (red, green, yellow, blue, magenta, cyan,
+                   white, bright_red, bright_green, bright_yellow,
+                   bright_blue, bright_magenta, bright_cyan, bright_white)
+  --ascii          Use '#' instead of full-block glyphs
+  --char <c>       Override fill character (single printable char)
+  --width <n>      Horizontal scale factor (default: 1)
+  --help           Show this help
+  --version        Show version

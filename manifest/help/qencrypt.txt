@@ -1,0 +1,21 @@
+Usage: qencrypt [options] <input> [output]
+
+Arguments:
+  <input>      File or directory to encrypt
+  [output]     Output .qenc path (optional; default below)
+
+Options:
+  -s <size>    Chunk size in GB (integer >= 1, default 1; -s 0 = no chunking)
+  -p <pass>    Password (overrides QCRYPT_PASSWORD env var)
+  -o <output>  Explicit output path
+  -h           Show this help
+
+Default output naming:
+  File input:      <input>.qenc
+  Directory input: <dirname>_dir.qenc
+  With chunking:   <base>.qenc.001, .002, ...
+
+Password sources (priority order):
+  1. -p <pass> flag
+  2. QCRYPT_PASSWORD environment variable
+  3. Interactive prompt (double-entry confirm)

@@ -1,0 +1,26 @@
+lsudp 1.0.0 — list all open UDP ports
+
+USAGE
+    lsudp [-h] [-p PORT] [-r]
+
+OPTIONS
+    -h        Show this help and exit
+    -p PORT   Filter to a specific port number
+    -r        Resolve hostnames (default: numeric addresses only)
+
+OUTPUT
+    Columnar table with one row per open UDP port:
+        PROTO  PORT   STATE  PID    PROCESS
+
+    Sorted ascending by port number.  Color-coded when connected to a TTY:
+    UDP rows are yellow.
+
+REQUIREMENTS
+    POSIX sh, awk, sort; one of: lsof (preferred), ss, netstat
+
+EXAMPLES
+    lsudp
+    lsudp -p 5353
+    lsudp | grep dns
+
+From the minds of IBM Bob & Daneyand...

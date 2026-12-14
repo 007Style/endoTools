@@ -1,0 +1,12 @@
+endoshell — a modern, cross-platform TUI file manager inspired by MS-DOS Shell
+
+Usage: endoshell-macos-universal [OPTIONS] [PATH]
+
+Arguments:
+  [PATH]  Starting directory (defaults to current directory)
+
+Options:
+  -t, --theme <THEME>  Theme name to use on startup
+      --no-splash      Skip the splash screen
+  -h, --help           Print help
+  -V, --version        Print version

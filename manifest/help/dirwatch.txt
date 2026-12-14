@@ -1,0 +1,40 @@
+dirwatch 1.0.0 — watch a directory and log file changes in real time
+
+USAGE
+    dirwatch [-h] [-r] [-i SECS] [-t SECS] [-n COUNT] [--plain] [DIR]
+
+ARGUMENTS
+    DIR         Directory to watch (default: current directory)
+
+OPTIONS
+    -h          Show this help and exit
+    -r          Recurse into subdirectories (default: flat, top-level only)
+    -i SECS     Poll interval in seconds, polling mode only (default: 2)
+    -t SECS     Exit after SECS seconds total
+    -n COUNT    Exit after COUNT events
+    --plain     Strip ANSI color from output (auto-detected when not a tty)
+
+EVENTS
+    CREATED     A new file or symlink appeared       (green)
+    MODIFIED    An existing file's content changed   (yellow)
+    DELETED     A file or symlink was removed        (red)
+    PERMISSION  File permissions changed             (cyan)
+
+OUTPUT FORMAT
+    YYYY-MM-DD HH:MM:SS  [EVENT]      /path/to/file
+
+BACKENDS
+    Uses fswatch(1) when available for real-time kernel FS events.
+    Falls back to polling (find + stat) when fswatch is not on PATH.
+
+REQUIREMENTS
+    POSIX sh, find, stat, sort, date, comm, awk
+    Optional: fswatch (for real-time backend)
+
+EXAMPLES
+    dirwatch
+    dirwatch -r ~/src
+    dirwatch -t 60 /tmp
+    dirwatch -n 10 --plain /var/log
+
+From the minds of IBM Bob & Daneyand...

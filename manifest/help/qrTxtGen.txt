@@ -1,0 +1,12 @@
+usage: qrTxtGen [-h] [--save FILE.png] [--error {L,M,Q,H}] text
+
+Generate a QR code from text or a URL.
+
+positional arguments:
+  text               The text or URL to encode.
+
+options:
+  -h, --help         show this help message and exit
+  --save FILE.png    Also save the QR code as a PNG image.
+  --error {L,M,Q,H}  Error correction level: L (7%), M (15%), Q (25%), H
+                     (30%). Default: M

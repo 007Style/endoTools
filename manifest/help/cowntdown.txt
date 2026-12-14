@@ -1,0 +1,30 @@
+Usage: ./x_cow/cowntdown [OPTIONS] <time>
+
+  <time>  seconds, MM:SS, or H:MM:SS
+
+STYLE
+  --color <name>     Fixed color (red, green, yellow, blue, magenta,
+                     cyan, white, and bright_ variants)
+  --rainbow          Cycle through rainbow colors each second
+  --pulse            Pulse bright/dim on each tick
+  --char <c>         Fill character (default: full-block █)
+  --ascii            Use # characters instead of blocks
+  --scale <n>        Glyph width multiplier (default: 1)
+  --separator <c>    Time separator character (default: :)
+
+CRAZINESS
+  --spin             Animate fill character |/-\ each frame
+  --glitch <0-100>   Add CRT noise (default off; try 5-15)
+  --explode          Explosion animation when timer reaches zero
+  --sound            Bell on each tick, triple-bell at zero
+
+DISPLAY
+  --label <text>     Label shown above the timer
+  --seconds          Always display as raw seconds (no H:MM:SS)
+  --fps <n>          Redraw rate for animations (default: 10)
+  --no-clear         Don't clear screen; scroll instead
+
+OTHER
+  --message <text>   Print message when countdown reaches zero
+  --help             Show this help
+  --version          Show version

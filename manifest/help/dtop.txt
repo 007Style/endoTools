@@ -1,0 +1,19 @@
+usage: dtop [-h] [-r {2,5,10,30,60,120,300}] [--demo] [--doctor]
+            [--backend {auto,psutil}] [-V]
+
+dtop (Desultory Top): find processes with very infrequent network activity,
+using a self-adjusting sliding window.
+
+options:
+  -h, --help            show this help message and exit
+  -r, --refresh {2,5,10,30,60,120,300}
+                        sampling interval in seconds (default: 10; change live
+                        with - / +)
+  --demo                run with synthetic data
+  --doctor              check platform capabilities and exit
+  --backend {auto,psutil}
+                        force the generic psutil backend (default: best for
+                        this OS)
+  -V, --version         show program's version number and exit
+
+From the minds of IBM Bob & Daneyand

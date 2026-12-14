@@ -1,0 +1,20 @@
+Usage: procWatch [--interval <seconds>] [--version] [--help] <ProcessName> [ProcessName ...]
+
+Monitor processes and log start/stop events to stdout.
+
+Arguments:
+  <ProcessName>           One or more process names to watch (exact match)
+
+Options:
+  --interval <seconds>    Poll interval in seconds (default: 1.0, e.g. 0.5)
+  --version               Print version and exit
+  --help                  Print this help and exit
+
+Examples:
+  procWatch Xcode Safari
+  procWatch --interval 0.5 Xcode
+  procWatch --interval 2 Xcode Safari Terminal
+
+Config file fallback:
+  If no process names are given on the command line, procWatch reads from
+  ~/.config/procwatch/config (one process name per line, # comments ignored).

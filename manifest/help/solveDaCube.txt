@@ -1,0 +1,8 @@
+usage: solveDaCube [-h] [--version] [--demo]
+
+Interactive ASCII terminal Rubik's Cube solver.
+
+options:
+  -h, --help  show this help message and exit
+  --version   Print version and exit.
+  --demo      Run a demo solve on a pre-scrambled cube (no manual input).

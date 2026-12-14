@@ -1,0 +1,21 @@
+piKill v1.2 — compute π forever, as fast as possible.
+From the minds of IBM Bob & Daneyand
+
+Usage:
+  piKill [flags]
+
+Flags:
+  -f      Write π to a file in the current directory.
+          File is named pi-<date-time>.txt (e.g. pi-2025-06-14T09-30-00.txt).
+          Supports terabyte-scale output via large buffered I/O.
+  -t      Multi-threaded: 1× logical CPUs (12 workers on this machine).
+  -tt     Multi-threaded: 2× logical CPUs (24 workers on this machine).
+  -ttt    Multi-threaded: 3× logical CPUs (36 workers on this machine).
+  -tttt   Multi-threaded: 4× logical CPUs (48 workers on this machine). ☠️
+          Warning: -tttt will schedule more goroutines than physical cores.
+          Your machine will feel it. You asked for it. Enjoy.
+  -h      Show this help message.
+
+Without a thread flag, piKill runs single-threaded.
+Without -f, π digits are streamed to stdout continuously.
+Press Ctrl+C to stop.

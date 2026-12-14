@@ -1,0 +1,26 @@
+lswho 1.0.0 — list unique file owners in a directory
+
+USAGE
+    lswho [-h] [-r] [DIR]
+
+ARGUMENTS
+    DIR   Directory to inspect (default: current directory)
+
+OPTIONS
+    -h    Show this help and exit
+    -r    Recurse into subdirectories
+
+OUTPUT
+    One username per line for every unique POSIX user that owns at least
+    one regular file or symlink in DIR.  Output is sorted alphabetically.
+    Each name appears only once, no matter how many files they own.
+
+REQUIREMENTS
+    POSIX sh, find, sort, stat (or xargs + id)
+
+EXAMPLE
+    lswho
+    lswho /tmp
+    lswho -r /var/log
+
+From the minds of IBM Bob & Daneyand...

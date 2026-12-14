@@ -1,0 +1,4803 @@
+{
+  "schema": 1,
+  "bundle": "1.0.0",
+  "generated": "2026-12-13T22:52:16Z",
+  "categories": [
+    "Network",
+    "Processes",
+    "Storage",
+    "Security",
+    "Scheduling",
+    "Dev",
+    "Utilities",
+    "Fun",
+    "Apps"
+  ],
+  "tools": [
+    {
+      "name": "brewwhy",
+      "title": "Why is it installed?",
+      "category": "Dev",
+      "emoji": "🍺",
+      "summary": "Why is this Homebrew package installed? Did you ask for it, or did it sneak in?",
+      "description": "`brew list` tells you *what* is installed, never *why*. `brewwhy openssl@3` tells you **whether you installed it or it arrived as a dependency**, **which packages need it** (and which of *your* installs that traces back to), what it needs, how big it is, and whether **old versions are still eating disk**. With no arguments it lists the packages that deserve a look: **orphans**, **deprecated** packages and **leftover versions**.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/brewwhy",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "none"
+      },
+      "platform_notes": {
+        "linux": "Homebrew on Linux (Linuxbrew), formulae",
+        "macos": "Homebrew in /opt/homebrew or /usr/local, formulae and casks",
+        "windows": "Homebrew does not run on Windows. brewwhy builds there but exits with a clear error unless you pass -json with a saved file"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "brewwhy"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "brewwhy [PACKAGE...] | brewwhy [-a] [-orphans] [-s] [-sort KEY] [-no-casks]",
+      "flags": [
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "List every package, not just ones that need attention"
+        },
+        {
+          "flag": "-orphans",
+          "kind": "bool",
+          "help": "Only orphans; exit 1 if any"
+        },
+        {
+          "flag": "-s",
+          "kind": "bool",
+          "help": "Measure disk size of each package (a few seconds more)"
+        },
+        {
+          "flag": "-sort",
+          "kind": "enum",
+          "arg": "KEY",
+          "help": "name (default), size or age",
+          "default": "name",
+          "choices": [
+            "name",
+            "size",
+            "age"
+          ]
+        },
+        {
+          "flag": "-no-casks",
+          "kind": "bool",
+          "help": "Formulae only"
+        },
+        {
+          "flag": "-json",
+          "kind": "path",
+          "arg": "FILE",
+          "help": "Read a saved brew info --json=v2 --installed file"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "PACKAGE",
+          "kind": "string",
+          "variadic": true
+        }
+      ],
+      "modes": [
+        {
+          "name": "explain",
+          "title": "Explain named packages",
+          "flags": [
+            "-json"
+          ],
+          "args": [
+            "PACKAGE"
+          ]
+        },
+        {
+          "name": "list",
+          "title": "List what needs attention",
+          "flags": [
+            "-a",
+            "-orphans",
+            "-s",
+            "-sort",
+            "-no-casks",
+            "-json"
+          ],
+          "args": []
+        }
+      ],
+      "examples": [
+        {
+          "title": "Why is this installed?",
+          "argv": [
+            "simdjson"
+          ]
+        },
+        {
+          "title": "What deserves a look?",
+          "argv": []
+        },
+        {
+          "title": "Biggest packages",
+          "argv": [
+            "-a",
+            "-s",
+            "-sort",
+            "size",
+            "-no-casks"
+          ]
+        },
+        {
+          "title": "What is this python-tk thing and why do I have it?",
+          "argv": [
+            "python-tk@3.14"
+          ]
+        },
+        {
+          "title": "My Homebrew folder is huge.",
+          "argv": [
+            "-a",
+            "-s",
+            "-sort",
+            "size"
+          ]
+        },
+        {
+          "title": "Can I remove this safely?",
+          "argv": [
+            "-orphans"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "cachehog",
+        "lsrepos",
+        "lsboot",
+        "lsfd"
+      ]
+    },
+    {
+      "name": "cachehog",
+      "title": "Cache hog finder",
+      "category": "Storage",
+      "emoji": "🐗",
+      "summary": "The biggest caches on your machine — which are safe to delete, and the exact command to do it",
+      "description": "Caches grow silently: Xcode builds, package-manager downloads, browser data, app updaters. `cachehog` **finds the biggest ones, rates each as safe / slow / careful to delete, and prints the right clean-up command** (`brew cleanup`, `npm cache clean`, `go clean -cache`…). It knows ~25 well-known caches by name and also scans your OS cache folder for everything else. **It never deletes anything itself.**",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/cachehog",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Package managers, browsers, thumbnails, Trash, and an $XDG_CACHE_HOME (~/.cache) scan",
+        "macos": "Package managers, Xcode and simulators, browsers, ~/Library/Caches scan, logs, Trash",
+        "windows": "Well-known caches under %LOCALAPPDATA% and the user profile. There is no generic scan of the cache folder"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "cachehog"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "cachehog [-safe] [-n N] [-min MB] [-a] [-no-generic] [-sort KEY]",
+      "flags": [
+        {
+          "flag": "-safe",
+          "kind": "bool",
+          "help": "Only caches that are safe to delete"
+        },
+        {
+          "flag": "-n",
+          "kind": "int",
+          "arg": "N",
+          "help": "Only the biggest N"
+        },
+        {
+          "flag": "-min",
+          "kind": "int",
+          "arg": "MB",
+          "help": "Hide anything under MB megabytes (default 50)",
+          "default": "50"
+        },
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "Show everything, however small"
+        },
+        {
+          "flag": "-no-generic",
+          "kind": "bool",
+          "help": "Skip the scan of the OS cache folder"
+        },
+        {
+          "flag": "-sort",
+          "kind": "enum",
+          "arg": "KEY",
+          "help": "size (default) or name",
+          "default": "size",
+          "choices": [
+            "size",
+            "name"
+          ]
+        },
+        {
+          "flag": "-j",
+          "kind": "int",
+          "arg": "N",
+          "help": "Folders measured in parallel (default 8)",
+          "default": "8"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "What's using my disk?",
+          "argv": []
+        },
+        {
+          "title": "Quick wins",
+          "argv": [
+            "-safe",
+            "-n",
+            "3"
+          ]
+        },
+        {
+          "title": "Only the really big ones",
+          "argv": [
+            "-min",
+            "500"
+          ]
+        },
+        {
+          "title": "I want quick wins only.",
+          "argv": [
+            "-safe",
+            "-n",
+            "5"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "brewwhy",
+        "lsrepos",
+        "lslimit",
+        "lsfd"
+      ],
+      "notes": "Xcode is eating my drive. DerivedData, device support, archives and simulators are listed separately, each with its own rating.\nIs it safe to delete ~/.m2? Maven is rated careful, because it also holds artifacts you built locally."
+    },
+    {
+      "name": "lsawake",
+      "title": "What is keeping me awake",
+      "category": "Utilities",
+      "emoji": "☕",
+      "summary": "What is stopping your computer from sleeping?",
+      "description": "`lsawake` answers the question everybody eventually asks: **\"why won't my computer go to sleep?\"** It lists every process holding a sleep assertion, how long it has held it, and the reason it gave — and it can also run as a quiet check in scripts.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lsawake",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "partial",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "systemd-inhibit --list (needs systemd); no hold duration is available",
+        "macos": "pmset -g assertions, plus assertion history via pmset -g log",
+        "windows": "powercfg /requests (needs an elevated prompt); no PID or duration is available"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lsawake"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lsawake [-a] [-q] [-l HOURS]",
+      "flags": [
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "Show every assertion, including informational ones"
+        },
+        {
+          "flag": "-q",
+          "kind": "bool",
+          "help": "Quiet: print nothing, exit 1 if sleep is being prevented"
+        },
+        {
+          "flag": "-l",
+          "kind": "int",
+          "arg": "HOURS",
+          "help": "macOS only: assertion create/release events from the last N hours",
+          "os": [
+            "macos"
+          ]
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "Why won't my Mac sleep?",
+          "argv": []
+        },
+        {
+          "title": "What happened in the last 2 hours? (macOS)",
+          "argv": [
+            "-l",
+            "2"
+          ]
+        },
+        {
+          "title": "You run overnight jobs.",
+          "argv": [
+            "-q"
+          ]
+        }
+      ],
+      "see_also": [
+        "lsports",
+        "lsfd",
+        "lsenv",
+        "lsdns"
+      ]
+    },
+    {
+      "name": "lsboot",
+      "title": "Startup items",
+      "category": "Scheduling",
+      "emoji": "🥾",
+      "summary": "Everything that starts by itself on your machine — and which of it looks wrong",
+      "description": "Login items, launch agents, launch daemons, background apps, systemd services, autostart entries, Run keys, system extensions: there are a dozen places a program can hide so it **starts again after a reboot**. `lsboot` gathers them all into **one table** and flags the ones worth a second look — launchers whose program has been **deleted**, programs running from **/tmp or Downloads**, and items macOS has **blocked** without telling you.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lsboot",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "partial",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Enabled systemd services and XDG autostart .desktop entries",
+        "macos": "Background Task Management database (sfltool dumpbtm, needs one admin approval), with a launch-folder fallback via -no-btm; system extensions via systemextensionsctl",
+        "windows": "Run / RunOnce registry keys and auto-start services"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lsboot"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lsboot [-a] [-w] [-c TEXT] [-k KIND] [-no-btm] [-btm FILE]",
+      "flags": [
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "Include OS/vendor items (Apple, Microsoft...) and disabled items"
+        },
+        {
+          "flag": "-w",
+          "kind": "bool",
+          "help": "Only items with warnings; exit 1 if any"
+        },
+        {
+          "flag": "-c",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Name, vendor or path contains TEXT"
+        },
+        {
+          "flag": "-k",
+          "kind": "string",
+          "arg": "KIND",
+          "help": "One kind of item, e.g. login-item, launch-daemon, extension",
+          "choices": [
+            "login-item",
+            "launch-daemon",
+            "extension"
+          ]
+        },
+        {
+          "flag": "-no-btm",
+          "kind": "bool",
+          "help": "macOS: skip sfltool dumpbtm (needs admin approval) and scan launch folders instead",
+          "os": [
+            "macos"
+          ]
+        },
+        {
+          "flag": "-btm",
+          "kind": "path",
+          "arg": "FILE",
+          "help": "macOS: analyse a saved sudo sfltool dumpbtm output",
+          "os": [
+            "macos"
+          ]
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "Everything that starts automatically",
+          "argv": []
+        },
+        {
+          "title": "Only the suspicious items",
+          "argv": [
+            "-w"
+          ]
+        },
+        {
+          "title": "Skip the admin prompt on macOS",
+          "argv": [
+            "-no-btm",
+            "-k",
+            "login-item"
+          ]
+        }
+      ],
+      "traits": {
+        "exit_nonzero_means_finding": true
+      },
+      "see_also": [
+        "lscron",
+        "lsawake",
+        "lssign",
+        "lsperm"
+      ],
+      "notes": "Is anything running from my Downloads folder? temp-path catches startup items living in /tmp, Downloads or hidden folders.\nWhy doesn't my helper tool start? blocked means it is enabled but disallowed in Login Items, so macOS refuses to run it."
+    },
+    {
+      "name": "lscert",
+      "title": "Certificate checker",
+      "category": "Security",
+      "emoji": "📜",
+      "summary": "Who is this server, who vouches for it, and when does its certificate run out?",
+      "description": "`lscert github.com` shows the TLS certificate a server presents — **who it is for, who issued it, when it expires** — and verifies it the way a browser would: **trusted by this machine's root store, not expired, matching the host name**. Point it at remote hosts, at **every port listening on this machine** (`-l`), or at PEM files (`-f`). It needs no `openssl` — it speaks TLS itself.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lscert",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "full"
+      },
+      "platform_notes": {
+        "linux": "Remote probing, PEM files, and local listeners via ss (or lsof); trust uses the system CA bundle",
+        "macos": "Remote probing, PEM files, and local listeners via lsof; trust uses the system keychain roots",
+        "windows": "Remote probing, PEM files, and local listeners via netstat; trust uses the Windows certificate store"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lscert"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lscert [-w] [-v] [-days N] [-sni NAME] HOST[:PORT] ... | lscert [-w] -l | lscert -f FILE.pem ...",
+      "flags": [
+        {
+          "flag": "-w",
+          "kind": "bool",
+          "help": "Only certificates with warnings; exit 1 if any"
+        },
+        {
+          "flag": "-l",
+          "kind": "bool",
+          "help": "Probe every TCP port listening on this machine"
+        },
+        {
+          "flag": "-f",
+          "kind": "bool",
+          "help": "Arguments are PEM files"
+        },
+        {
+          "flag": "-days",
+          "kind": "int",
+          "arg": "N",
+          "help": "\"Expiring\" threshold in days (default 30)",
+          "default": "30"
+        },
+        {
+          "flag": "-v",
+          "kind": "bool",
+          "help": "Show names, key, signature, chain and SHA-256 fingerprint"
+        },
+        {
+          "flag": "-sni",
+          "kind": "string",
+          "arg": "NAME",
+          "help": "Server name to send (for virtual hosts reached by IP)"
+        },
+        {
+          "flag": "-t",
+          "kind": "duration",
+          "arg": "DUR",
+          "help": "Connect timeout (default 4s)",
+          "default": "4s"
+        },
+        {
+          "flag": "-j",
+          "kind": "int",
+          "arg": "N",
+          "help": "Targets probed at once (default 16)",
+          "default": "16"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "HOST",
+          "kind": "host",
+          "required": true,
+          "help": "Probe a server (port defaults to 443; URLs and [::1]:port accepted)"
+        },
+        {
+          "name": "FILE",
+          "kind": "path",
+          "required": true,
+          "variadic": true,
+          "help": "PEM files to check"
+        }
+      ],
+      "modes": [
+        {
+          "name": "probe",
+          "title": "Probe a server",
+          "flags": [
+            "-w",
+            "-v",
+            "-days",
+            "-sni",
+            "-t",
+            "-j"
+          ],
+          "args": [
+            "HOST"
+          ]
+        },
+        {
+          "name": "local",
+          "title": "Every local listening port",
+          "flags": [
+            "-w",
+            "-v",
+            "-days",
+            "-t",
+            "-j"
+          ],
+          "args": [],
+          "fixed": [
+            "-l"
+          ]
+        },
+        {
+          "name": "file",
+          "title": "Check PEM files",
+          "flags": [
+            "-w",
+            "-v",
+            "-days"
+          ],
+          "args": [
+            "FILE"
+          ],
+          "fixed": [
+            "-f"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "title": "Check a few hosts",
+          "argv": [
+            "github.com",
+            "expired.badssl.com",
+            "self-signed.badssl.com"
+          ]
+        },
+        {
+          "title": "Which local services speak TLS?",
+          "argv": [
+            "-l"
+          ]
+        },
+        {
+          "title": "Details and the full chain",
+          "argv": [
+            "-v",
+            "github.com"
+          ]
+        },
+        {
+          "title": "When does my site's certificate expire?",
+          "argv": [
+            "example.com"
+          ]
+        },
+        {
+          "title": "The browser says 'not secure' — why?",
+          "argv": [
+            "-v",
+            "host"
+          ]
+        },
+        {
+          "title": "Is this .pem file still good?",
+          "argv": [
+            "-f",
+            "server.pem"
+          ]
+        }
+      ],
+      "traits": {
+        "exit_nonzero_means_finding": true
+      },
+      "see_also": [
+        "lsports",
+        "lsroute",
+        "lskeys",
+        "lsdns"
+      ]
+    },
+    {
+      "name": "lscron",
+      "title": "Scheduled jobs",
+      "category": "Scheduling",
+      "emoji": "⏰",
+      "summary": "Every scheduled job on your machine, in one list — and which ones are broken",
+      "description": "Scheduled jobs hide in too many places: launchd agents and daemons, cron, systemd timers, Windows Task Scheduler. Nobody checks them until something silently stops working. `lscron` gathers **all of them into one table** — what runs, when, what command, and whether it is actually healthy — and `lscron -f` shows only the jobs that are **failing or never loaded**.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lscron",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "partial",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "crontab, /etc/crontab, /etc/cron.d and systemd timers. Cron has no health state, so those show as idle",
+        "macos": "launchd plists in ~/Library/LaunchAgents, /Library/LaunchAgents and /Library/LaunchDaemons, with live state from launchctl, plus crontab",
+        "windows": "Task Scheduler via schtasks, with last-result codes translated to ok / failing / never-run"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lscron"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lscron [-a] [-f] [-s SOURCE] [-c TEXT]",
+      "flags": [
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "Include system/vendor jobs (Apple, Microsoft, OS timers)"
+        },
+        {
+          "flag": "-f",
+          "kind": "bool",
+          "help": "Only failing or not-loaded jobs; exit 1 if any"
+        },
+        {
+          "flag": "-s",
+          "kind": "enum",
+          "arg": "SRC",
+          "help": "One source: launchd, cron, systemd or task",
+          "choices": [
+            "launchd",
+            "cron",
+            "systemd",
+            "task"
+          ]
+        },
+        {
+          "flag": "-c",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Name or command contains TEXT"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "Everything scheduled, with health",
+          "argv": []
+        },
+        {
+          "title": "What is broken?",
+          "argv": [
+            "-f"
+          ]
+        },
+        {
+          "title": "Only cron",
+          "argv": [
+            "-s",
+            "cron"
+          ]
+        },
+        {
+          "title": "Did my nightly backup actually run?",
+          "argv": [
+            "-c",
+            "backup"
+          ]
+        }
+      ],
+      "see_also": [
+        "lsboot",
+        "lsawake",
+        "lssign",
+        "lsfd"
+      ]
+    },
+    {
+      "name": "lsdisk",
+      "title": "Disk space and health",
+      "category": "Storage",
+      "emoji": "💽",
+      "summary": "Every mounted disk — how full, how busy, and what is about to go wrong",
+      "description": "`df` lists every mount, including a dozen virtual ones, and leaves the thinking to you. `lsdisk` shows the **real filesystems with size, used, free and inodes**, hides the system noise, and **flags what is wrong**: a disk that is **nearly full**, **out of inodes** (a disk can be \"full\" with bytes to spare), **read-only** when it shouldn't be, or a **network share that has stopped answering** — without hanging your terminal. `-io 5` also shows which disk is busy right now.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lsdisk",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "/proc/mounts + statfs, network and pseudo filesystem detection, throughput via /proc/diskstats with a read/write split",
+        "macos": "mount + statfs, APFS container handling, hidden system volumes, throughput via iostat",
+        "windows": "Drives, size, free space and network drives via Win32_LogicalDisk. No inode data and no throughput sampling"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lsdisk"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lsdisk [-a] [-w] [-full PCT] [-io SECONDS] [-c TEXT] [-v]",
+      "flags": [
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "Include system, virtual and hidden mounts"
+        },
+        {
+          "flag": "-w",
+          "kind": "bool",
+          "help": "Only mounts with problems; exit 1 if any"
+        },
+        {
+          "flag": "-full",
+          "kind": "int",
+          "arg": "PCT",
+          "help": "\"Full\" threshold in percent (default 90)",
+          "default": "90"
+        },
+        {
+          "flag": "-io",
+          "kind": "int",
+          "arg": "N",
+          "help": "Also sample device throughput for N seconds (macOS, Linux)"
+        },
+        {
+          "flag": "-t",
+          "kind": "duration",
+          "arg": "DUR",
+          "help": "Unresponsive-mount timeout (default 3s)",
+          "default": "3s"
+        },
+        {
+          "flag": "-c",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Path, device or type contains TEXT"
+        },
+        {
+          "flag": "-v",
+          "kind": "bool",
+          "help": "Show mount options"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "What's mounted and how full?",
+          "argv": []
+        },
+        {
+          "title": "Anything about to fill up?",
+          "argv": [
+            "-full",
+            "70",
+            "-w"
+          ]
+        },
+        {
+          "title": "Which disk is busy?",
+          "argv": [
+            "-io",
+            "2",
+            "-c",
+            "Data"
+          ]
+        },
+        {
+          "title": "Is anything about to fill up?",
+          "argv": [
+            "-w"
+          ]
+        },
+        {
+          "title": "Which disk is hammering?",
+          "argv": [
+            "-io",
+            "5"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true,
+        "exit_nonzero_means_finding": true
+      },
+      "health": [
+        "-w"
+      ],
+      "see_also": [
+        "cachehog",
+        "lsfd",
+        "lslimit",
+        "lsrepos"
+      ],
+      "notes": "The disk has space but I get 'No space left on device'. The inodes warning means the filesystem ran out of file slots, not bytes.\nWhy can't I write to this drive? read-only flags mounts that went read-only (often after filesystem errors)."
+    },
+    {
+      "name": "lskeys",
+      "title": "SSH and GPG keys",
+      "category": "Security",
+      "emoji": "🔑",
+      "summary": "Every SSH and GPG key you own — how strong, how old, and whether anyone locked it",
+      "description": "Keys pile up in `~/.ssh`: the laptop key from three jobs ago, the 1024-bit RSA key you generated in a tutorial, the one you never put a passphrase on. `lskeys` reads **every key on the machine** and shows its type, size, **whether the private key is encrypted**, its age, whether **ssh-agent** has it loaded, which **hosts** reference it in `~/.ssh/config` — and what is wrong with it. It also audits `authorized_keys` for weak keys others use to get in.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lskeys",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Same as macOS, plus the permission check",
+        "macos": "~/.ssh scan, ssh-agent, ssh_config and GPG (if installed)",
+        "windows": "~/.ssh, ssh-agent (OpenSSH for Windows), PuTTY .ppk and GPG; the permission check is skipped"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lskeys"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lskeys [-w] [-d DIR] [-age DAYS] [-k KIND] [-c TEXT] [-v] [-no-gpg]",
+      "flags": [
+        {
+          "flag": "-w",
+          "kind": "bool",
+          "help": "Only keys with warnings; exit 1 if any"
+        },
+        {
+          "flag": "-d",
+          "kind": "path",
+          "arg": "DIR",
+          "help": "Scan DIR (comma-separated) instead of ~/.ssh"
+        },
+        {
+          "flag": "-age",
+          "kind": "int",
+          "arg": "N",
+          "help": "\"Old\" threshold in days (default 730)",
+          "default": "730"
+        },
+        {
+          "flag": "-k",
+          "kind": "enum",
+          "arg": "KIND",
+          "help": "One kind: ssh, authorized or gpg",
+          "choices": [
+            "ssh",
+            "authorized",
+            "gpg"
+          ]
+        },
+        {
+          "flag": "-c",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Name, host or fingerprint contains TEXT"
+        },
+        {
+          "flag": "-v",
+          "kind": "bool",
+          "help": "Show full fingerprints"
+        },
+        {
+          "flag": "-no-gpg",
+          "kind": "bool",
+          "help": "Skip GPG"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "All keys",
+          "argv": []
+        },
+        {
+          "title": "Only problems (scriptable)",
+          "argv": [
+            "-w"
+          ]
+        },
+        {
+          "title": "Who can log in here?",
+          "argv": [
+            "-k",
+            "authorized"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true,
+        "exit_nonzero_means_finding": true
+      },
+      "health": [
+        "-w"
+      ],
+      "see_also": [
+        "lsperm",
+        "lssign",
+        "lsboot",
+        "lsenv"
+      ],
+      "notes": "Which of these old keys can I delete? old plus an empty HOSTS column is a good hint a key is unused.\nMy GPG key is about to expire. expiring fires 30 days ahead and expired after the fact.\nIs this key loaded in my agent? The AGENT column says loaded when its fingerprint is in ssh-add -l."
+    },
+    {
+      "name": "lslimit",
+      "title": "Open-file limits",
+      "category": "Processes",
+      "emoji": "📏",
+      "summary": "How close is each process to its open-file limit?",
+      "description": "`lslimit` ranks processes by how many file descriptors (or handles) they hold open versus their limit — the number behind the dreaded **\"Too many open files\"** error. It pairs naturally with `lsfd`: `lslimit` tells you *who* is near the edge, `lsfd` tells you *what* they have open.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lslimit",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "partial",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Exact soft/hard limit and usage per process from /proc (you only see processes you may inspect)",
+        "macos": "Exact open-file counts per process; the LIMIT column is the system-wide cap — per-process soft limits are not read",
+        "windows": "Handle counts per process via PowerShell; Windows has no fixed per-process limit to compare against"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lslimit"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lslimit [-n N] [-t PCT] [-c NAME] [-p PID] [-a]",
+      "flags": [
+        {
+          "flag": "-n",
+          "kind": "int",
+          "arg": "N",
+          "help": "Show the top N processes (default 15)",
+          "default": "15"
+        },
+        {
+          "flag": "-t",
+          "kind": "int",
+          "arg": "PCT",
+          "help": "Only processes at or above PCT percent of their limit"
+        },
+        {
+          "flag": "-c",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Only processes whose name contains TEXT"
+        },
+        {
+          "flag": "-p",
+          "kind": "pid",
+          "arg": "PID",
+          "help": "Only this process"
+        },
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "Show every process"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "Who holds the most descriptors?",
+          "argv": [
+            "-n",
+            "5"
+          ]
+        },
+        {
+          "title": "Find processes about to hit their limit (Linux)",
+          "argv": [
+            "-t",
+            "80"
+          ]
+        },
+        {
+          "title": "Check one service",
+          "argv": [
+            "-c",
+            "nginx",
+            "-a"
+          ]
+        },
+        {
+          "title": "The dev server dies with EMFILE at 3am.",
+          "argv": []
+        }
+      ],
+      "see_also": [
+        "lsfd",
+        "lsawake",
+        "lsenv",
+        "lsports"
+      ],
+      "notes": "You found the hog. Hand off to [lsfd](https://github.com/007Style/lsfd) to see exactly *what* it has open."
+    },
+    {
+      "name": "lsperm",
+      "title": "Privacy permissions",
+      "category": "Security",
+      "emoji": "🔐",
+      "summary": "Which apps have which privacy permissions?",
+      "description": "`lsperm` makes your operating system's privacy permissions **readable and auditable**. On macOS it reads the TCC database that backs *System Settings → Privacy & Security*, so you can see — in one table — every app that can use your camera, microphone, screen, keystrokes or whole disk, and **when that grant last changed**.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lsperm",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "partial",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Flatpak portal permissions only — native Linux apps have no central permission store",
+        "macos": "Reads TCC.db with the system sqlite3. Your terminal needs Full Disk Access to read it",
+        "windows": "Camera / microphone / location etc. from the ConsentStore registry; other categories are not covered"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lsperm"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lsperm [-a APP] [-s PERMISSION] [-p] [-r] [-d] [-db FILE]",
+      "flags": [
+        {
+          "flag": "-a",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Only apps whose name contains TEXT"
+        },
+        {
+          "flag": "-s",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Only permissions whose name contains TEXT (e.g. camera)"
+        },
+        {
+          "flag": "-p",
+          "kind": "bool",
+          "help": "Group by permission instead of by app"
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Risky only — allowed high-risk grants"
+        },
+        {
+          "flag": "-d",
+          "kind": "bool",
+          "help": "Include denied entries (default: allowed only)"
+        },
+        {
+          "flag": "-db",
+          "kind": "path",
+          "arg": "FILE",
+          "help": "macOS: read a specific TCC.db (for example a copy)",
+          "os": [
+            "macos"
+          ]
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "Who can see my screen, record my keystrokes or read my whole disk?",
+          "argv": [
+            "-r"
+          ]
+        },
+        {
+          "title": "Everything one app can do",
+          "argv": [
+            "-a",
+            "zoom"
+          ]
+        },
+        {
+          "title": "Who has the camera?",
+          "argv": [
+            "-s",
+            "camera",
+            "-p"
+          ]
+        },
+        {
+          "title": "Which app turned my camera light on?",
+          "argv": [
+            "-s",
+            "camera"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsboot",
+        "lssign",
+        "lsawake",
+        "lsfd"
+      ],
+      "notes": "You granted something two years ago and forgot. The CHANGED column shows when each grant last moved, so stale permissions stand out."
+    },
+    {
+      "name": "lsrepos",
+      "title": "Git repos at risk",
+      "category": "Dev",
+      "emoji": "📦",
+      "summary": "Every git repo on your disk — and which ones hold work that exists nowhere else",
+      "description": "Git only tells you about one repo at a time. `lsrepos` **finds every repository** under your home folder and checks each one for work that exists *only on this machine*: **uncommitted changes**, **unpushed commits**, **branches that live on no remote**, **stashes**, and repos with **no remote at all**. It also lists old merged branches you can safely delete. It is **read-only** and **never touches the network**.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lsrepos",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "full"
+      },
+      "platform_notes": {
+        "linux": "Scans $HOME, or any folders you pass with -d",
+        "macos": "Scans $HOME (skipping Library, Applications and similar), or any folders you pass with -d",
+        "windows": "Scans the user profile (skipping AppData); requires git on PATH"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lsrepos"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lsrepos [-w] [-d DIRS] [-depth N] [-c TEXT] [-stale DAYS] [-j N] [-v]",
+      "flags": [
+        {
+          "flag": "-w",
+          "kind": "bool",
+          "help": "Only repos with something to lose; exit 1 if any"
+        },
+        {
+          "flag": "-d",
+          "kind": "string",
+          "arg": "DIRS",
+          "help": "Scan these folders (comma-separated) instead of $HOME"
+        },
+        {
+          "flag": "-depth",
+          "kind": "int",
+          "arg": "N",
+          "help": "Folders deep to look (default 5)",
+          "default": "5"
+        },
+        {
+          "flag": "-c",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Path contains TEXT"
+        },
+        {
+          "flag": "-stale",
+          "kind": "int",
+          "arg": "N",
+          "help": "Days before a merged branch is \"stale\" (default 180)",
+          "default": "180"
+        },
+        {
+          "flag": "-j",
+          "kind": "int",
+          "arg": "N",
+          "help": "Repos inspected in parallel (default 8)",
+          "default": "8"
+        },
+        {
+          "flag": "-v",
+          "kind": "bool",
+          "help": "Name the branches behind each warning"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "Everything",
+          "argv": [
+            "-d",
+            "~/work"
+          ]
+        },
+        {
+          "title": "What would I lose?",
+          "argv": [
+            "-w"
+          ]
+        },
+        {
+          "title": "Branches behind the warnings",
+          "argv": [
+            "-w",
+            "-v",
+            "-c",
+            "api"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true,
+        "exit_nonzero_means_finding": true
+      },
+      "health": [
+        "-w"
+      ],
+      "see_also": [
+        "lskeys",
+        "lsperm",
+        "lsboot",
+        "lsfd"
+      ],
+      "notes": "Which projects did I forget about? The LAST column shows when you last committed; no-remote marks repos that were never pushed.\nI have dozens of dead branches. stale lists merged branches older than 180 days, safe to delete (-v names them)."
+    },
+    {
+      "name": "lsrosetta",
+      "title": "Rosetta 2 audit",
+      "category": "Processes",
+      "emoji": "🪨",
+      "summary": "Who is still running on Intel — and what is it costing you?",
+      "description": "Apple Silicon Macs run old Intel programs through **Rosetta 2**, a translator so good you forget it exists. `lsrosetta` reminds you. It shows what is being translated **right now**, and which of your **installed apps** have never learned Apple Silicon — so you know what you would lose the day Apple retires Rosetta.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lsrosetta",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "none",
+        "macos": "full",
+        "windows": "none"
+      },
+      "platform_notes": {
+        "linux": "Rosetta is a macOS feature. The tool says so and exits 2",
+        "macos": "Apple Silicon Macs. Detection uses the kernel's own translated-process flag",
+        "windows": "Not applicable. The tool says so and exits 2"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lsrosetta"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lsrosetta                      running processes translated by Rosetta 2\nlsrosetta -i [-d DIRS] [-u]    installed apps that are Intel-only",
+      "flags": [
+        {
+          "flag": "-i",
+          "kind": "bool",
+          "help": "Scan installed apps for Intel-only ones"
+        },
+        {
+          "flag": "-d",
+          "kind": "string",
+          "arg": "DIRS",
+          "help": "With -i: colon-separated folders to scan (default /Applications and ~/Applications)",
+          "default": "/Applications"
+        },
+        {
+          "flag": "-u",
+          "kind": "bool",
+          "help": "With -i: include universal apps that still contain Intel code"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "modes": [
+        {
+          "name": "running",
+          "title": "Processes running under Rosetta",
+          "flags": [],
+          "args": []
+        },
+        {
+          "name": "apps",
+          "title": "Installed Intel-only apps",
+          "flags": [
+            "-d",
+            "-u"
+          ],
+          "args": [],
+          "fixed": [
+            "-i"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "title": "What is Rosetta translating right now?",
+          "argv": []
+        },
+        {
+          "title": "Which of my apps are still Intel-only?",
+          "argv": [
+            "-i"
+          ]
+        },
+        {
+          "title": "Everything that still carries Intel code",
+          "argv": [
+            "-i",
+            "-u"
+          ]
+        },
+        {
+          "title": "Scan a custom folder",
+          "argv": [
+            "-i",
+            "-d",
+            "/opt/tools:/Volumes/Work/Apps"
+          ]
+        }
+      ],
+      "see_also": [
+        "lssign",
+        "lsawake",
+        "lslimit",
+        "lsperm"
+      ],
+      "notes": "You like to be ready for the day Apple retires Rosetta. Now you have a shopping list, with last-used dates."
+    },
+    {
+      "name": "lsroute",
+      "title": "Why does traffic go that way",
+      "category": "Network",
+      "emoji": "🧭",
+      "summary": "Why does my traffic go that way? Interface, route, VPN, DNS and proxy — for any host",
+      "description": "On a modern laptop, \"the network\" is five things at once: Ethernet, Wi-Fi, a VPN tunnel, split DNS and a proxy. `lsroute github.com` tells you **which interface carries the traffic, which routing-table entry won, whether a VPN grabs it, which DNS server answers for that name, and whether a proxy applies** — each with a plain-English *why*. With no arguments it shows every interface and what it carries.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lsroute",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "partial",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "ip route and ip route get, resolv.conf and environment proxies. No split-DNS or system-proxy detection",
+        "macos": "Routing table, route get, hardware port names, scoped routes, split DNS (scutil --dns), system proxy and PAC",
+        "windows": "route print longest-prefix match and environment proxies. No DNS or system-proxy detection"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lsroute"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lsroute [-no-dns] HOST|IP ... | lsroute [-a]",
+      "flags": [
+        {
+          "flag": "-no-dns",
+          "kind": "bool",
+          "help": "Skip the dns and proxy lines"
+        },
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "Overview: include loopback and interfaces with no routes"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "HOST",
+          "kind": "host",
+          "required": true,
+          "help": "Explain the route for each host name or address (options go before them)"
+        }
+      ],
+      "modes": [
+        {
+          "name": "explain",
+          "title": "Explain the route to a host",
+          "flags": [
+            "-no-dns"
+          ],
+          "args": [
+            "HOST"
+          ]
+        },
+        {
+          "name": "overview",
+          "title": "Interfaces and routes",
+          "flags": [
+            "-a"
+          ],
+          "args": []
+        }
+      ],
+      "examples": [
+        {
+          "title": "Why does this host go that way?",
+          "argv": [
+            "w3.ibm.com"
+          ]
+        },
+        {
+          "title": "An ordinary website",
+          "argv": [
+            "github.com"
+          ]
+        },
+        {
+          "title": "Who carries what?",
+          "argv": []
+        },
+        {
+          "title": "Is this going through the VPN?",
+          "argv": [
+            "internal.corp.example"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsdns",
+        "lsports",
+        "lsunix",
+        "lsawake"
+      ],
+      "notes": "Why is my connection slow only on Wi-Fi? The overview shows which interface is the *primary* default and which are only scoped backups.\nDNS works for one site but not another. The dns line shows which resolver handles that domain — often a VPN-pushed split-DNS server.\nA tool ignores my proxy. The proxy line shows what applies, and whether NO_PROXY or the system exceptions bypass it."
+    },
+    {
+      "name": "lssign",
+      "title": "Code-signing audit",
+      "category": "Security",
+      "emoji": "✍️",
+      "summary": "Who vouches for the programs running on your machine?",
+      "description": "`lssign` looks at every running process and tells you **who signed it**: Apple, an identified developer, the App Store, a developer's own test certificate, nobody at all, or an *ad-hoc* signature that proves nothing. It also reports **hardened runtime** and (on macOS) **notarization**. It is a fast, honest way to spot the odd one out.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lssign",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "none",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Linux has no standard for signing programs, so the tool says so and exits 2",
+        "macos": "codesign and spctl (built in), including hardened runtime and notarization",
+        "windows": "Authenticode signature status and signer name via PowerShell; no notarization or hardened-runtime concept"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lssign"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lssign [-a] [-u] [-n] [-c TEXT] [-p PID] [-j N]",
+      "flags": [
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "Include Apple / Microsoft system software"
+        },
+        {
+          "flag": "-u",
+          "kind": "bool",
+          "help": "Only unsigned, ad-hoc, invalid and missing-file programs; exit 1 if any"
+        },
+        {
+          "flag": "-n",
+          "kind": "bool",
+          "help": "macOS: also check notarization (slower)",
+          "os": [
+            "macos"
+          ]
+        },
+        {
+          "flag": "-c",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Process name or path contains TEXT"
+        },
+        {
+          "flag": "-p",
+          "kind": "pid",
+          "arg": "PID",
+          "help": "One process"
+        },
+        {
+          "flag": "-j",
+          "kind": "int",
+          "arg": "N",
+          "help": "Parallel checks (default 8)",
+          "default": "8"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "Third-party software and who signed it",
+          "argv": []
+        },
+        {
+          "title": "Signed *and* notarized?",
+          "argv": [
+            "-n",
+            "-c",
+            "chrome"
+          ]
+        },
+        {
+          "title": "Is anything weird running on my Mac?",
+          "argv": [
+            "-u"
+          ]
+        },
+        {
+          "title": "You just installed something from a stranger's GitHub.",
+          "argv": [
+            "-n",
+            "-c",
+            "theapp"
+          ]
+        }
+      ],
+      "see_also": [
+        "lsperm",
+        "lsrosetta",
+        "lsboot",
+        "lsunix"
+      ],
+      "notes": "A program is running but its file is gone. It shows up as missing — a classic sign of something worth investigating."
+    },
+    {
+      "name": "lsunix",
+      "title": "Unix sockets",
+      "category": "Network",
+      "emoji": "🔌",
+      "summary": "Who is talking to whom over unix sockets?",
+      "description": "Unix-domain sockets are the private phone lines of your computer: Docker, databases, SSH agents, display servers and half your desktop apps talk through them. Tools like `lsof` show you one end of each call. `lsunix` shows you **both ends** — which process is serving at which path, and which process is connected on the other side.",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/lsunix",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "none"
+      },
+      "platform_notes": {
+        "linux": "Via ss -xap; peers are matched by inode. Needs iproute2",
+        "macos": "Via lsof -U; peers are matched by kernel socket address",
+        "windows": "Windows exposes no peer information for AF_UNIX sockets, so the tool says so and exits 2"
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "{name}-{version}-{os}-{arch}.{ext}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "{base}/{name}{exe}",
+            "name": "lsunix"
+          }
+        ],
+        "os_names": {
+          "macos": "darwin"
+        }
+      },
+      "usage": "lsunix [-l] [-c] [-n TEXT] [-p PID] [-s]",
+      "flags": [
+        {
+          "flag": "-l",
+          "kind": "bool",
+          "help": "Only listening sockets (servers)"
+        },
+        {
+          "flag": "-c",
+          "kind": "bool",
+          "help": "Only connected sockets, with the process on the other end"
+        },
+        {
+          "flag": "-n",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Process or path contains TEXT (case-insensitive)"
+        },
+        {
+          "flag": "-p",
+          "kind": "pid",
+          "arg": "PID",
+          "help": "Only this process; its peers are still resolved"
+        },
+        {
+          "flag": "-s",
+          "kind": "bool",
+          "help": "Hide anonymous sockets whose peer cannot be resolved"
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Version / help",
+          "hidden": true
+        }
+      ],
+      "examples": [
+        {
+          "title": "What is serving on unix sockets?",
+          "argv": [
+            "-l",
+            "-s"
+          ]
+        },
+        {
+          "title": "Which of my Microsoft apps are connected to each other?",
+          "argv": [
+            "-c",
+            "-n",
+            "microsoft"
+          ]
+        },
+        {
+          "title": "Run as root to resolve more peers",
+          "argv": [
+            "-c"
+          ],
+          "sudo": true
+        },
+        {
+          "title": "Who is connected to the Docker socket?",
+          "argv": [
+            "-c",
+            "-n",
+            "docker"
+          ]
+        },
+        {
+          "title": "Which process is my SSH agent serving?",
+          "argv": [
+            "-l",
+            "-n",
+            "agent"
+          ]
+        },
+        {
+          "title": "A stale .sock file blocks your server from starting.",
+          "argv": [
+            "-n",
+            "myapp.sock"
+          ]
+        }
+      ],
+      "see_also": [
+        "lsfd",
+        "lsports",
+        "lslimit",
+        "lsdns"
+      ]
+    },
+    {
+      "name": "lsfd",
+      "title": "Open files per process",
+      "category": "Processes",
+      "emoji": "📂",
+      "summary": "List open files and descriptors per process, and find who holds a file or volume",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsfd",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsfd"
+          }
+        ]
+      },
+      "usage": "lsfd [-h] [-V] [-a] [-n] [-r] [-s] [-p PID] [-c NAME] [-u USER] [-t TYPE] [-w PATH] [-D DIR]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Show version and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-a",
+          "kind": "bool",
+          "help": "Include cwd/rtd/txt/mem entries (default: real descriptors only)"
+        },
+        {
+          "flag": "-n",
+          "kind": "bool",
+          "help": "Network sockets only (IPv4 / IPv6)"
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Regular files only (type REG)"
+        },
+        {
+          "flag": "-s",
+          "kind": "bool",
+          "help": "Summary: descriptor count per process, busiest first"
+        },
+        {
+          "flag": "-p",
+          "kind": "pid",
+          "arg": "PID",
+          "help": "Only this process id (comma-separated list allowed)"
+        },
+        {
+          "flag": "-c",
+          "kind": "string",
+          "arg": "NAME",
+          "help": "Only processes whose command contains NAME (case-insensitive)"
+        },
+        {
+          "flag": "-u",
+          "kind": "string",
+          "arg": "USER",
+          "help": "Only processes owned by USER (login name or uid)"
+        },
+        {
+          "flag": "-t",
+          "kind": "string",
+          "arg": "TYPE",
+          "help": "Only this file type: REG DIR CHR IPv4 IPv6 unix PIPE KQUEUE ..."
+        },
+        {
+          "flag": "-w",
+          "kind": "path",
+          "arg": "PATH",
+          "help": "Who has PATH open? PATH may be a file or a mount point / volume (answers \"what is stopping this disk from ejecting?\")"
+        },
+        {
+          "flag": "-D",
+          "kind": "path",
+          "arg": "DIR",
+          "help": "Who has anything open under DIR? (recursive; can be slow)"
+        }
+      ],
+      "examples": [
+        {
+          "title": "everything process 1234 has open",
+          "argv": [
+            "-p",
+            "1234"
+          ]
+        },
+        {
+          "title": "network connections held by Chrome",
+          "argv": [
+            "-c",
+            "chrome",
+            "-n"
+          ]
+        },
+        {
+          "title": "why won't this disk eject?",
+          "argv": [
+            "-w",
+            "/Volumes/Backup"
+          ]
+        },
+        {
+          "title": "who has this file open?",
+          "argv": [
+            "-w",
+            "~/notes.txt"
+          ]
+        },
+        {
+          "title": "anything open under a directory tree",
+          "argv": [
+            "-D",
+            "~/Projects"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsenv",
+        "lsports"
+      ]
+    },
+    {
+      "name": "lsenv",
+      "title": "Process environments",
+      "category": "Processes",
+      "emoji": "🌱",
+      "summary": "Inspect and diff the environment variables of running processes",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsenv",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsenv"
+          }
+        ]
+      },
+      "usage": "lsenv [-x] [-n] [-g PATTERN] TARGET\nlsenv [-x] [-g PATTERN] -d TARGET1 TARGET2",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Show version and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-d",
+          "kind": "bool",
+          "help": "Diff the environments of two processes"
+        },
+        {
+          "flag": "-g",
+          "kind": "string",
+          "arg": "PATTERN",
+          "help": "Only variables whose NAME matches PATTERN (extended regex, case-insensitive), e.g."
+        },
+        {
+          "flag": "-n",
+          "kind": "bool",
+          "help": "Print variable names only (single-process mode)"
+        },
+        {
+          "flag": "-x",
+          "kind": "bool",
+          "help": "Reveal values of secret-looking variables (TOKEN, SECRET, PASSWORD, KEY, ...)."
+        }
+      ],
+      "args": [
+        {
+          "name": "TARGET",
+          "kind": "string",
+          "required": true,
+          "help": "A process id or a process name"
+        },
+        {
+          "name": "TARGET2",
+          "kind": "string",
+          "required": true,
+          "help": "The second process to compare"
+        }
+      ],
+      "modes": [
+        {
+          "name": "show",
+          "title": "Show one process",
+          "flags": [
+            "-x",
+            "-n",
+            "-g"
+          ],
+          "args": [
+            "TARGET"
+          ]
+        },
+        {
+          "name": "diff",
+          "title": "Compare two processes",
+          "flags": [
+            "-x",
+            "-g"
+          ],
+          "args": [
+            "TARGET",
+            "TARGET2"
+          ],
+          "fixed": [
+            "-d"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "title": "lsenv 1234",
+          "argv": [
+            "1234"
+          ]
+        },
+        {
+          "title": "lsenv node -g path",
+          "argv": [
+            "node",
+            "-g",
+            "path"
+          ]
+        },
+        {
+          "title": "why does it work in one process only?",
+          "argv": [
+            "-d",
+            "1234",
+            "5678"
+          ]
+        },
+        {
+          "title": "lsenv -d Terminal MyApp -g '^(PATH|LANG|HOME)$'",
+          "argv": [
+            "-d",
+            "Terminal",
+            "MyApp",
+            "-g",
+            "^(PATH|LANG|HOME)$"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsfd"
+      ]
+    },
+    {
+      "name": "lsdns",
+      "title": "DNS lookups per process",
+      "category": "Network",
+      "emoji": "🔎",
+      "summary": "See which processes are doing DNS lookups, live or from the log",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsdns",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "partial",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Live data is macOS only. Analysing a saved log with -f works anywhere."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsdns"
+          }
+        ]
+      },
+      "usage": "lsdns [-l DUR] [-c NAME] [-p PID]          summary per process\nlsdns -e [-l DUR] [-c NAME] [-p PID]       individual lookups\nlsdns -w [-c NAME] [-p PID]                live stream of lookups\nsudo lsdns -n [-c NAME] [-p PID]           live stream WITH real hostnames\nlsdns [-e] -f FILE                         analyse a saved log / capture",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-V",
+          "kind": "bool",
+          "help": "Show version and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-e",
+          "kind": "bool",
+          "help": "List individual lookups instead of the per-process summary"
+        },
+        {
+          "flag": "-w",
+          "kind": "bool",
+          "help": "Watch: stream lookups as they happen (Ctrl-C to stop)"
+        },
+        {
+          "flag": "-l",
+          "kind": "duration",
+          "arg": "DUR",
+          "help": "How far back to look: 30s, 5m, 2h, 1d (default: 5m)",
+          "default": "5m"
+        },
+        {
+          "flag": "-c",
+          "kind": "string",
+          "arg": "NAME",
+          "help": "Only processes whose name contains NAME (case-insensitive)"
+        },
+        {
+          "flag": "-p",
+          "kind": "pid",
+          "arg": "PID",
+          "help": "Only this process id"
+        },
+        {
+          "flag": "-n",
+          "kind": "bool",
+          "help": "Packet-capture mode: shows the actual hostnames. Needs root."
+        },
+        {
+          "flag": "-f",
+          "kind": "path",
+          "arg": "FILE",
+          "help": "Read a saved 'log show' / 'tcpdump -k A' text file instead"
+        }
+      ],
+      "modes": [
+        {
+          "name": "summary",
+          "title": "Summary per process",
+          "flags": [
+            "-l",
+            "-c",
+            "-p"
+          ],
+          "args": []
+        },
+        {
+          "name": "lookups",
+          "title": "Individual lookups",
+          "flags": [
+            "-l",
+            "-c",
+            "-p"
+          ],
+          "args": [],
+          "fixed": [
+            "-e"
+          ]
+        },
+        {
+          "name": "watch",
+          "title": "Live stream",
+          "flags": [
+            "-c",
+            "-p"
+          ],
+          "args": [],
+          "fixed": [
+            "-w"
+          ]
+        },
+        {
+          "name": "names",
+          "title": "Live stream with real hostnames (root)",
+          "flags": [
+            "-c",
+            "-p"
+          ],
+          "args": [],
+          "fixed": [
+            "-n"
+          ],
+          "sudo": true
+        },
+        {
+          "name": "file",
+          "title": "Analyse a saved log",
+          "flags": [
+            "-f",
+            "-e"
+          ],
+          "args": [],
+          "required": [
+            "-f"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "title": "who resolved what in the last 5 minutes",
+          "argv": []
+        },
+        {
+          "title": "Chrome's lookups over the last hour",
+          "argv": [
+            "-l",
+            "1h",
+            "-c",
+            "chrome"
+          ]
+        },
+        {
+          "title": "every lookup made by pid 1234",
+          "argv": [
+            "-e",
+            "-p",
+            "1234"
+          ]
+        },
+        {
+          "title": "watch live",
+          "argv": [
+            "-w"
+          ]
+        },
+        {
+          "title": "watch live, with real hostnames",
+          "argv": [
+            "-n"
+          ],
+          "sudo": true
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsroute",
+        "lsports"
+      ]
+    },
+    {
+      "name": "lsports",
+      "title": "Open TCP and UDP ports",
+      "category": "Network",
+      "emoji": "🔌",
+      "summary": "List all open TCP and UDP ports with the owning process",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsports",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsports"
+          }
+        ]
+      },
+      "usage": "lsports [-h] [-t] [-u] [-l] [-p PORT] [-r]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-t",
+          "kind": "bool",
+          "help": "Show TCP ports only"
+        },
+        {
+          "flag": "-u",
+          "kind": "bool",
+          "help": "Show UDP ports only"
+        },
+        {
+          "flag": "-l",
+          "kind": "bool",
+          "help": "Show LISTEN-state ports only (TCP)"
+        },
+        {
+          "flag": "-p",
+          "kind": "port",
+          "arg": "PORT",
+          "help": "Filter to a specific port number"
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Resolve hostnames (default: numeric addresses only)"
+        }
+      ],
+      "examples": [
+        {
+          "title": "lsports",
+          "argv": []
+        },
+        {
+          "title": "lsports -t",
+          "argv": [
+            "-t"
+          ]
+        },
+        {
+          "title": "lsports -u",
+          "argv": [
+            "-u"
+          ]
+        },
+        {
+          "title": "lsports -t -l",
+          "argv": [
+            "-t",
+            "-l"
+          ]
+        },
+        {
+          "title": "lsports -p 443",
+          "argv": [
+            "-p",
+            "443"
+          ]
+        },
+        {
+          "title": "lsports -u -p 5353",
+          "argv": [
+            "-u",
+            "-p",
+            "5353"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lstcp",
+        "lsudp",
+        "lsunix"
+      ]
+    },
+    {
+      "name": "lstcp",
+      "title": "Open TCP ports",
+      "category": "Network",
+      "emoji": "🔗",
+      "summary": "List all open TCP ports with the owning process",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lstcp",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lstcp"
+          }
+        ]
+      },
+      "usage": "lstcp [-h] [-l] [-p PORT] [-r]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-l",
+          "kind": "bool",
+          "help": "Show LISTEN-state ports only"
+        },
+        {
+          "flag": "-p",
+          "kind": "port",
+          "arg": "PORT",
+          "help": "Filter to a specific port number"
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Resolve hostnames (default: numeric addresses only)"
+        }
+      ],
+      "examples": [
+        {
+          "title": "lstcp",
+          "argv": []
+        },
+        {
+          "title": "lstcp -l",
+          "argv": [
+            "-l"
+          ]
+        },
+        {
+          "title": "lstcp -p 443",
+          "argv": [
+            "-p",
+            "443"
+          ]
+        },
+        {
+          "title": "lstcp -l -p 80",
+          "argv": [
+            "-l",
+            "-p",
+            "80"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsports",
+        "lsudp"
+      ]
+    },
+    {
+      "name": "lsudp",
+      "title": "Open UDP ports",
+      "category": "Network",
+      "emoji": "📡",
+      "summary": "List all open UDP ports with the owning process",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsudp",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsudp"
+          }
+        ]
+      },
+      "usage": "lsudp [-h] [-p PORT] [-r]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-p",
+          "kind": "port",
+          "arg": "PORT",
+          "help": "Filter to a specific port number"
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Resolve hostnames (default: numeric addresses only)"
+        }
+      ],
+      "examples": [
+        {
+          "title": "lsudp",
+          "argv": []
+        },
+        {
+          "title": "lsudp -p 5353",
+          "argv": [
+            "-p",
+            "5353"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsports",
+        "lstcp"
+      ]
+    },
+    {
+      "name": "lsme",
+      "title": "Files I own",
+      "category": "Storage",
+      "emoji": "🙋",
+      "summary": "List files owned by the current user",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsme",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsme"
+          }
+        ]
+      },
+      "usage": "lsme [-h] [-r] [DIR]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Recurse into subdirectories"
+        }
+      ],
+      "args": [
+        {
+          "name": "DIR",
+          "kind": "path",
+          "help": "Directory to inspect (default: current directory)"
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsnotme",
+        "lswho",
+        "lsyou"
+      ]
+    },
+    {
+      "name": "lsnotme",
+      "title": "Files I do not own",
+      "category": "Storage",
+      "emoji": "🙅",
+      "summary": "List files not owned by the current user",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsnotme",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsnotme"
+          }
+        ]
+      },
+      "usage": "lsnotme [-h] [-r] [DIR]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Recurse into subdirectories"
+        }
+      ],
+      "args": [
+        {
+          "name": "DIR",
+          "kind": "path",
+          "help": "Directory to inspect (default: current directory)"
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsme",
+        "lswho",
+        "lsyou"
+      ]
+    },
+    {
+      "name": "lsnew",
+      "title": "New and changed files",
+      "category": "Storage",
+      "emoji": "🆕",
+      "summary": "List files that are new or modified since the last run",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsnew",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsnew"
+          }
+        ]
+      },
+      "usage": "lsnew [-h] [-r] [-n] [DIR]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Recurse into subdirectories"
+        },
+        {
+          "flag": "-n",
+          "kind": "bool",
+          "help": "Store state file as .lsnew inside DIR instead of /tmp/"
+        }
+      ],
+      "args": [
+        {
+          "name": "DIR",
+          "kind": "path",
+          "help": "Directory to inspect (default: current directory)"
+        }
+      ],
+      "examples": [
+        {
+          "title": "lsnew",
+          "argv": []
+        },
+        {
+          "title": "lsnew -r ~/src",
+          "argv": [
+            "-r",
+            "~/src"
+          ]
+        },
+        {
+          "title": "lsnew -n /tmp/work",
+          "argv": [
+            "-n",
+            "/tmp/work"
+          ]
+        }
+      ],
+      "see_also": [
+        "dirwatch"
+      ]
+    },
+    {
+      "name": "lsyou",
+      "title": "Files owned by a user",
+      "category": "Storage",
+      "emoji": "🔍",
+      "summary": "List files owned by a named user",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsyou",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsyou"
+          }
+        ]
+      },
+      "usage": "lsyou [-h] [-r] USERNAME [DIR]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Recurse into subdirectories"
+        }
+      ],
+      "args": [
+        {
+          "name": "USERNAME",
+          "kind": "string",
+          "required": true,
+          "help": "The POSIX username to search for (required)"
+        },
+        {
+          "name": "DIR",
+          "kind": "path",
+          "help": "Directory to inspect (default: current directory)"
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsme",
+        "lsnotme",
+        "lswho"
+      ]
+    },
+    {
+      "name": "lswho",
+      "title": "Who owns these files",
+      "category": "Storage",
+      "emoji": "👤",
+      "summary": "List the unique file owners in a directory",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lswho",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lswho"
+          }
+        ]
+      },
+      "usage": "lswho [-h] [-r] [DIR]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Recurse into subdirectories"
+        }
+      ],
+      "args": [
+        {
+          "name": "DIR",
+          "kind": "path",
+          "help": "Directory to inspect (default: current directory)"
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "lsme",
+        "lsnotme",
+        "lsyou"
+      ]
+    },
+    {
+      "name": "lsdup",
+      "title": "Duplicate file finder",
+      "category": "Storage",
+      "emoji": "👯",
+      "summary": "Find duplicate files by size, then by checksum",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/lsdup",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "lsdup"
+          }
+        ]
+      },
+      "usage": "lsdup [-h] [DIR]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "DIR",
+          "kind": "path",
+          "help": "Directory to search recursively (default: .)"
+        }
+      ],
+      "traits": {
+        "readonly": true
+      }
+    },
+    {
+      "name": "dirwatch",
+      "title": "Directory watcher",
+      "category": "Storage",
+      "emoji": "👁️",
+      "summary": "Watch a directory and log file changes in real time",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/dirwatch",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "dirwatch"
+          }
+        ]
+      },
+      "usage": "dirwatch [-h] [-r] [-i SECS] [-t SECS] [-n COUNT] [--plain] [DIR]",
+      "flags": [
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help and exit",
+          "hidden": true
+        },
+        {
+          "flag": "-r",
+          "kind": "bool",
+          "help": "Recurse into subdirectories (default: flat, top-level only)"
+        },
+        {
+          "flag": "-i",
+          "kind": "int",
+          "arg": "SECS",
+          "help": "Poll interval in seconds, polling mode only (default: 2)",
+          "default": "2"
+        },
+        {
+          "flag": "-t",
+          "kind": "int",
+          "arg": "SECS",
+          "help": "Exit after SECS seconds total"
+        },
+        {
+          "flag": "-n",
+          "kind": "int",
+          "arg": "COUNT",
+          "help": "Exit after COUNT events"
+        },
+        {
+          "flag": "--plain",
+          "kind": "bool",
+          "help": "Strip ANSI color from output (auto-detected when not a tty)"
+        }
+      ],
+      "args": [
+        {
+          "name": "DIR",
+          "kind": "path",
+          "help": "Directory to watch (default: current directory)"
+        }
+      ],
+      "examples": [
+        {
+          "title": "dirwatch",
+          "argv": []
+        },
+        {
+          "title": "dirwatch -r ~/src",
+          "argv": [
+            "-r",
+            "~/src"
+          ]
+        },
+        {
+          "title": "dirwatch -t 60 /tmp",
+          "argv": [
+            "-t",
+            "60",
+            "/tmp"
+          ]
+        },
+        {
+          "title": "dirwatch -n 10 --plain /var/log",
+          "argv": [
+            "-n",
+            "10",
+            "--plain",
+            "/var/log"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true,
+        "long_running": true
+      },
+      "see_also": [
+        "lsnew"
+      ]
+    },
+    {
+      "name": "procNow",
+      "title": "CPU busyness",
+      "category": "Processes",
+      "emoji": "🌡️",
+      "summary": "One number: how busy the whole CPU is right now, from 0 to 100",
+      "lang": "shell",
+      "kind": "cli",
+      "repo": "007Style/procNow",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "Per the tool's README. The bundle build has no Linux machine, so it was not run there."
+      },
+      "install": {
+        "kind": "bare",
+        "asset": "{name}",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "name": "procNow"
+          }
+        ]
+      },
+      "usage": "procNow [-h]",
+      "flags": [],
+      "examples": [
+        {
+          "title": "procNow",
+          "argv": []
+        }
+      ],
+      "traits": {
+        "readonly": true
+      },
+      "see_also": [
+        "pulse",
+        "dtop"
+      ]
+    },
+    {
+      "name": "banner",
+      "title": "Big block text",
+      "category": "Fun",
+      "emoji": "🔠",
+      "summary": "Print text as large block characters",
+      "lang": "c",
+      "kind": "cli",
+      "repo": "007Style/banner",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has a macOS build only. The source is POSIX C99.",
+        "windows": "The release has a macOS build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "banner-{version}-{os}-{arch}.zip",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "banner",
+            "name": "banner"
+          }
+        ],
+        "arch_names": {
+          "amd64": "x86_64"
+        }
+      },
+      "usage": "banner [OPTIONS] [TEXT...]",
+      "flags": [
+        {
+          "flag": "--color",
+          "kind": "enum",
+          "arg": "NAME",
+          "help": "ANSI color",
+          "choices": [
+            "red",
+            "green",
+            "yellow",
+            "blue",
+            "magenta",
+            "cyan",
+            "white",
+            "bright_red",
+            "bright_green",
+            "bright_yellow",
+            "bright_blue",
+            "bright_magenta",
+            "bright_cyan",
+            "bright_white"
+          ]
+        },
+        {
+          "flag": "--ascii",
+          "kind": "bool",
+          "help": "Use '#' instead of full-block glyphs"
+        },
+        {
+          "flag": "--char",
+          "kind": "string",
+          "arg": "C",
+          "help": "Override fill character (single printable char)"
+        },
+        {
+          "flag": "--width",
+          "kind": "int",
+          "arg": "N",
+          "help": "Horizontal scale factor (default: 1)",
+          "default": "1"
+        },
+        {
+          "flag": "--help",
+          "kind": "bool",
+          "help": "Show this help",
+          "hidden": true
+        },
+        {
+          "flag": "--version",
+          "kind": "bool",
+          "help": "Show version",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "TEXT",
+          "kind": "string",
+          "variadic": true,
+          "help": "Text to print (read from stdin when omitted)"
+        }
+      ],
+      "see_also": [
+        "cowntdown"
+      ]
+    },
+    {
+      "name": "cowntdown",
+      "title": "Terminal countdown",
+      "category": "Fun",
+      "emoji": "⏳",
+      "summary": "A showy terminal countdown timer with colours, glitches and an explosion",
+      "lang": "c",
+      "kind": "cli",
+      "repo": "007Style/cowntdown",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has an Apple Silicon build only.",
+        "windows": "The release has an Apple Silicon build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "cowntdown-{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "cowntdown",
+            "name": "cowntdown"
+          }
+        ]
+      },
+      "usage": "cowntdown [OPTIONS] <time>",
+      "flags": [
+        {
+          "flag": "--color",
+          "kind": "string",
+          "arg": "NAME",
+          "help": "Fixed color (red, green, yellow, blue, magenta, cyan, white, and bright_ variants)"
+        },
+        {
+          "flag": "--rainbow",
+          "kind": "bool",
+          "help": "Cycle through rainbow colors each second"
+        },
+        {
+          "flag": "--pulse",
+          "kind": "bool",
+          "help": "Pulse bright/dim on each tick"
+        },
+        {
+          "flag": "--char",
+          "kind": "string",
+          "arg": "C",
+          "help": "Fill character (default: full-block █)",
+          "default": "full-block"
+        },
+        {
+          "flag": "--ascii",
+          "kind": "bool",
+          "help": "Use # characters instead of blocks"
+        },
+        {
+          "flag": "--scale",
+          "kind": "int",
+          "arg": "N",
+          "help": "Glyph width multiplier (default: 1)",
+          "default": "1"
+        },
+        {
+          "flag": "--separator",
+          "kind": "string",
+          "arg": "C",
+          "help": "Time separator character (default: :)",
+          "default": ":"
+        },
+        {
+          "flag": "--spin",
+          "kind": "bool",
+          "help": "Animate fill character |/-\\ each frame"
+        },
+        {
+          "flag": "--glitch",
+          "kind": "int",
+          "arg": "N",
+          "help": "Add CRT noise (default off; try 5-15)",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "flag": "--explode",
+          "kind": "bool",
+          "help": "Explosion animation when timer reaches zero"
+        },
+        {
+          "flag": "--sound",
+          "kind": "bool",
+          "help": "Bell on each tick, triple-bell at zero"
+        },
+        {
+          "flag": "--label",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Label shown above the timer"
+        },
+        {
+          "flag": "--seconds",
+          "kind": "bool",
+          "help": "Always display as raw seconds (no H:MM:SS)"
+        },
+        {
+          "flag": "--fps",
+          "kind": "int",
+          "arg": "N",
+          "help": "Redraw rate for animations (default: 10)",
+          "default": "10"
+        },
+        {
+          "flag": "--no-clear",
+          "kind": "bool",
+          "help": "Don't clear screen; scroll instead"
+        },
+        {
+          "flag": "--message",
+          "kind": "string",
+          "arg": "TEXT",
+          "help": "Print message when countdown reaches zero"
+        },
+        {
+          "flag": "--help",
+          "kind": "bool",
+          "help": "Show this help",
+          "hidden": true
+        },
+        {
+          "flag": "--version",
+          "kind": "bool",
+          "help": "Show version",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "TIME",
+          "kind": "string",
+          "required": true,
+          "help": "Seconds, MM:SS or H:MM:SS"
+        }
+      ],
+      "traits": {
+        "long_running": true
+      },
+      "see_also": [
+        "banner"
+      ]
+    },
+    {
+      "name": "dtop",
+      "title": "Quiet-network process finder",
+      "category": "Processes",
+      "emoji": "📉",
+      "summary": "Find processes with very infrequent network activity, using a self-adjusting window",
+      "lang": "python",
+      "kind": "cli",
+      "repo": "007Style/dtop",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "partial",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Works from parser and engine tests. The author notes it needs field testing on real Linux.",
+        "windows": "Windows exposes no per-process byte counters, so dtop infers activity from new connections."
+      },
+      "install": {
+        "kind": "wheel",
+        "asset": "ddtop-{version}-py3-none-any.whl",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "dtop",
+            "name": "dtop"
+          }
+        ],
+        "package": "ddtop",
+        "python": ">=3.10"
+      },
+      "usage": "dtop [-h] [-r {2,5,10,30,60,120,300}] [--demo] [--doctor] [--backend {auto,psutil}] [-V]",
+      "flags": [
+        {
+          "flag": "--help",
+          "aliases": [
+            "-h"
+          ],
+          "kind": "bool",
+          "help": "show this help message and exit",
+          "hidden": true
+        },
+        {
+          "flag": "--refresh",
+          "aliases": [
+            "-r"
+          ],
+          "kind": "enum",
+          "help": "sampling interval in seconds (default: 10; change live with - / +)",
+          "default": "10",
+          "choices": [
+            "2",
+            "5",
+            "10",
+            "30",
+            "60",
+            "120",
+            "300"
+          ]
+        },
+        {
+          "flag": "--demo",
+          "kind": "bool",
+          "help": "run with synthetic data"
+        },
+        {
+          "flag": "--doctor",
+          "kind": "bool",
+          "help": "check platform capabilities and exit"
+        },
+        {
+          "flag": "--backend",
+          "kind": "enum",
+          "help": "force the generic psutil backend (default: best for this OS)",
+          "choices": [
+            "auto",
+            "psutil"
+          ]
+        },
+        {
+          "flag": "--version",
+          "aliases": [
+            "-V"
+          ],
+          "kind": "bool",
+          "help": "show program's version number and exit",
+          "hidden": true
+        }
+      ],
+      "traits": {
+        "long_running": true
+      },
+      "see_also": [
+        "pulse",
+        "procNow"
+      ]
+    },
+    {
+      "name": "gitPulse",
+      "title": "Git health dashboard",
+      "category": "Dev",
+      "emoji": "💓",
+      "summary": "One colourful screen showing every repo that is dirty, ahead, behind or stale",
+      "lang": "python",
+      "kind": "cli",
+      "repo": "007Style/gitPulse",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has an Apple Silicon build only.",
+        "windows": "The release has an Apple Silicon build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "gitPulse-{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "{base}/gitPulse",
+            "name": "gitPulse"
+          }
+        ]
+      },
+      "usage": "gitPulse [-h] [-r DIR [DIR ...]] [-d DEPTH] [-s STALE_DAYS] [-f] [-a] [--no-color]",
+      "flags": [
+        {
+          "flag": "--help",
+          "aliases": [
+            "-h"
+          ],
+          "kind": "bool",
+          "help": "show this help message and exit",
+          "hidden": true
+        },
+        {
+          "flag": "--repos",
+          "aliases": [
+            "-r"
+          ],
+          "kind": "path",
+          "arg": "DIR",
+          "help": "one or more directories containing your repos (default: .)",
+          "default": ".",
+          "multi": true
+        },
+        {
+          "flag": "--depth",
+          "aliases": [
+            "-d"
+          ],
+          "kind": "int",
+          "arg": "DEPTH",
+          "help": "max scan depth (default: 2)",
+          "default": "2"
+        },
+        {
+          "flag": "--stale-days",
+          "aliases": [
+            "-s"
+          ],
+          "kind": "int",
+          "arg": "STALE_DAYS",
+          "help": "days before a branch is stale (default: 90)",
+          "default": "90"
+        },
+        {
+          "flag": "--fetch",
+          "aliases": [
+            "-f"
+          ],
+          "kind": "bool",
+          "help": "git fetch each repo first (slower, needs network)"
+        },
+        {
+          "flag": "--attention",
+          "aliases": [
+            "-a"
+          ],
+          "kind": "bool",
+          "help": "only show repos needing attention"
+        },
+        {
+          "flag": "--no-color",
+          "kind": "bool",
+          "help": "disable ANSI colors"
+        }
+      ],
+      "see_also": [
+        "lsrepos"
+      ]
+    },
+    {
+      "name": "netPing",
+      "title": "Network ping monitor",
+      "category": "Network",
+      "emoji": "📶",
+      "summary": "Ping several hosts at once and watch latency and loss, with a live dashboard",
+      "lang": "cpp",
+      "kind": "cli",
+      "repo": "007Style/netPing",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has an Apple Silicon build only.",
+        "windows": "The release has an Apple Silicon build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "netping-{version}-{os}-{arch}.tar.gz",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "netping",
+            "name": "netping"
+          }
+        ]
+      },
+      "usage": "netping [OPTIONS] [host ...]",
+      "flags": [
+        {
+          "flag": "--hosts-file",
+          "kind": "path",
+          "arg": "PATH",
+          "help": "File of hosts to ping (one per line, # comments)"
+        },
+        {
+          "flag": "--interval",
+          "kind": "int",
+          "arg": "MS",
+          "help": "Milliseconds between probes per host [default: 1000]",
+          "default": "1000"
+        },
+        {
+          "flag": "--timeout",
+          "kind": "int",
+          "arg": "MS",
+          "help": "Milliseconds before a probe is declared lost [default: 2000]",
+          "default": "2000"
+        },
+        {
+          "flag": "--count",
+          "kind": "int",
+          "arg": "N",
+          "help": "Stop after N probes per host (0 = run forever) [default: 0]",
+          "default": "0"
+        },
+        {
+          "flag": "--live",
+          "kind": "bool",
+          "help": "Enable interactive ncurses dashboard"
+        },
+        {
+          "flag": "--on-change",
+          "kind": "string",
+          "arg": "CMD",
+          "help": "Shell command to run on host state change (env: NETPING_HOST, NETPING_STATUS, NETPING_RTT)"
+        },
+        {
+          "flag": "--version",
+          "kind": "bool",
+          "help": "Print version and exit",
+          "hidden": true
+        },
+        {
+          "flag": "--help",
+          "kind": "bool",
+          "help": "Print this help and exit",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "host",
+          "kind": "host",
+          "variadic": true,
+          "help": "Hosts to ping"
+        }
+      ],
+      "traits": {
+        "long_running": true
+      },
+      "see_also": [
+        "lsroute",
+        "lsports"
+      ]
+    },
+    {
+      "name": "piKill",
+      "title": "Compute pi forever",
+      "category": "Fun",
+      "emoji": "🥧",
+      "summary": "Compute the digits of pi as fast as possible, until you stop it",
+      "lang": "go",
+      "kind": "cli",
+      "repo": "007Style/piKill",
+      "version": "1.2",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "full"
+      },
+      "install": {
+        "kind": "bare",
+        "asset_by_os": {
+          "linux": "piKill-{version}-linux-{arch}",
+          "macos": "piKill-{version}-macos-{arch}",
+          "windows": "piKill-{version}-windows-{arch}{exe}"
+        },
+        "tag": "v{version}",
+        "checksums": "digest",
+        "exclude": [
+          "windows/arm64"
+        ],
+        "bins": [
+          {
+            "name": "piKill"
+          }
+        ]
+      },
+      "usage": "piKill [flags]",
+      "flags": [
+        {
+          "flag": "-f",
+          "kind": "bool",
+          "help": "Write π to a file in the current directory."
+        },
+        {
+          "flag": "-t",
+          "kind": "bool",
+          "help": "Multi-threaded: 1× logical CPUs (12 workers on this machine)."
+        },
+        {
+          "flag": "-tt",
+          "kind": "bool",
+          "help": "Multi-threaded: 2× logical CPUs (24 workers on this machine)."
+        },
+        {
+          "flag": "-ttt",
+          "kind": "bool",
+          "help": "Multi-threaded: 3× logical CPUs (36 workers on this machine)."
+        },
+        {
+          "flag": "-tttt",
+          "kind": "bool",
+          "help": "Multi-threaded: 4× logical CPUs (48 workers on this machine)."
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help message.",
+          "hidden": true
+        }
+      ],
+      "traits": {
+        "long_running": true
+      },
+      "see_also": [
+        "piKillView"
+      ]
+    },
+    {
+      "name": "endoshell",
+      "title": "File manager",
+      "category": "Utilities",
+      "emoji": "🗂️",
+      "summary": "A modern text-mode file manager inspired by MS-DOS Shell",
+      "lang": "rust",
+      "kind": "cli",
+      "repo": "007Style/endoshell",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "x86_64 only. The release has no Linux arm64 build.",
+        "windows": "The README lists Windows, but the release has no Windows build."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "endoshell-{os}-{arch}.tar.gz",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64",
+          "linux/amd64"
+        ],
+        "bins": [
+          {
+            "path": "{base}",
+            "name": "endoshell"
+          }
+        ],
+        "arch_names": {
+          "amd64": "x86_64"
+        }
+      },
+      "usage": "endoshell [OPTIONS] [PATH]",
+      "flags": [
+        {
+          "flag": "--theme",
+          "aliases": [
+            "-t"
+          ],
+          "kind": "string",
+          "arg": "THEME",
+          "help": "Theme name to use on startup"
+        },
+        {
+          "flag": "--no-splash",
+          "kind": "bool",
+          "help": "Skip the splash screen"
+        },
+        {
+          "flag": "--help",
+          "aliases": [
+            "-h"
+          ],
+          "kind": "bool",
+          "help": "Print help",
+          "hidden": true
+        },
+        {
+          "flag": "--version",
+          "aliases": [
+            "-V"
+          ],
+          "kind": "bool",
+          "help": "Print version",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "PATH",
+          "kind": "path",
+          "help": "Starting directory (defaults to current directory)"
+        }
+      ],
+      "traits": {
+        "long_running": true
+      }
+    },
+    {
+      "name": "procTree",
+      "title": "Process and thread tree",
+      "category": "Processes",
+      "emoji": "🌳",
+      "summary": "A live, animated tree of every process and thread",
+      "lang": "swift",
+      "kind": "cli",
+      "repo": "007Style/procTree",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "procTree-{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "{base}/procTree",
+            "name": "procTree"
+          }
+        ]
+      },
+      "usage": "procTree",
+      "flags": [],
+      "traits": {
+        "long_running": true
+      },
+      "see_also": [
+        "pulse",
+        "dtop"
+      ],
+      "notes": "Run it with sudo for full thread detail."
+    },
+    {
+      "name": "procWatch",
+      "title": "Process start and stop monitor",
+      "category": "Processes",
+      "emoji": "👀",
+      "summary": "Log a timestamped line whenever a named process starts or stops",
+      "lang": "swift",
+      "kind": "cli",
+      "repo": "007Style/procWatch",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "procWatch-{version}-{os}-universal.zip",
+        "checksums": "SHA256SUMS.txt",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "bins": [
+          {
+            "path": "procWatch",
+            "name": "procWatch"
+          }
+        ]
+      },
+      "usage": "procWatch [--interval <seconds>] <ProcessName> [ProcessName ...]",
+      "flags": [
+        {
+          "flag": "--interval",
+          "kind": "int",
+          "arg": "SECONDS",
+          "help": "Poll interval in seconds (default: 1.0, e.g. 0.5)",
+          "default": "1.0"
+        },
+        {
+          "flag": "--version",
+          "kind": "bool",
+          "help": "Print version and exit",
+          "hidden": true
+        },
+        {
+          "flag": "--help",
+          "kind": "bool",
+          "help": "Print this help and exit",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "ProcessName",
+          "kind": "string",
+          "variadic": true,
+          "help": "Process names to watch (exact match). Read from the config file when omitted"
+        }
+      ],
+      "examples": [
+        {
+          "title": "procWatch Xcode Safari",
+          "argv": [
+            "Xcode",
+            "Safari"
+          ]
+        },
+        {
+          "title": "procWatch --interval 0.5 Xcode",
+          "argv": [
+            "--interval",
+            "0.5",
+            "Xcode"
+          ]
+        },
+        {
+          "title": "procWatch --interval 2 Xcode Safari Terminal",
+          "argv": [
+            "--interval",
+            "2",
+            "Xcode",
+            "Safari",
+            "Terminal"
+          ]
+        }
+      ],
+      "traits": {
+        "readonly": true,
+        "long_running": true
+      },
+      "see_also": [
+        "procNow",
+        "pulse"
+      ]
+    },
+    {
+      "name": "pulse",
+      "title": "System status dashboard",
+      "category": "Processes",
+      "emoji": "💗",
+      "summary": "A live, good-looking system status dashboard in the terminal",
+      "lang": "swift",
+      "kind": "cli",
+      "repo": "007Style/pulse",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "pulse-v{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "pulse",
+            "name": "pulse"
+          }
+        ]
+      },
+      "usage": "pulse",
+      "flags": [],
+      "traits": {
+        "readonly": true,
+        "long_running": true
+      },
+      "see_also": [
+        "procTree",
+        "dtop",
+        "procNow"
+      ]
+    },
+    {
+      "name": "qcrypt",
+      "title": "Quantum-safe file encryption",
+      "category": "Security",
+      "emoji": "🛡️",
+      "summary": "Encrypt files and folders with ML-KEM-768, Argon2id and AES-256-GCM; no Homebrew needed",
+      "lang": "c",
+      "kind": "cli",
+      "repo": "007Style/qcrypt",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "The release has an Apple Silicon build only.",
+        "windows": "The release has an Apple Silicon build only."
+      },
+      "install": {
+        "kind": "archive",
+        "asset": "qcrypt-v{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "bins": [
+          {
+            "path": "qencrypt",
+            "name": "qencrypt"
+          },
+          {
+            "path": "qdecrypt",
+            "name": "qdecrypt"
+          }
+        ]
+      },
+      "usage": "qencrypt [options] <input> [output]\nqdecrypt [options] <input> [output]",
+      "flags": [
+        {
+          "flag": "-s",
+          "kind": "int",
+          "arg": "SIZE",
+          "help": "Chunk size in GB (integer >= 1, default 1; -s 0 = no chunking)",
+          "default": "1"
+        },
+        {
+          "flag": "-p",
+          "kind": "string",
+          "arg": "PASS",
+          "help": "Password (overrides QCRYPT_PASSWORD env var)"
+        },
+        {
+          "flag": "-o",
+          "kind": "string",
+          "arg": "OUTPUT",
+          "help": "Explicit output path"
+        },
+        {
+          "flag": "-h",
+          "kind": "bool",
+          "help": "Show this help",
+          "hidden": true
+        }
+      ],
+      "args": [
+        {
+          "name": "input",
+          "kind": "path",
+          "required": true,
+          "help": "File or directory to encrypt"
+        },
+        {
+          "name": "output",
+          "kind": "path",
+          "help": "Output .qenc path (optional; default below)"
+        }
+      ],
+      "modes": [
+        {
+          "name": "encrypt",
+          "title": "Encrypt",
+          "flags": [
+            "-s",
+            "-p",
+            "-o"
+          ],
+          "args": [
+            "input",
+            "output"
+          ],
+          "bin": "qencrypt"
+        },
+        {
+          "name": "decrypt",
+          "title": "Decrypt",
+          "flags": [
+            "-p",
+            "-o"
+          ],
+          "args": [
+            "input",
+            "output"
+          ],
+          "bin": "qdecrypt"
+        }
+      ]
+    },
+    {
+      "name": "qrTxtGen",
+      "title": "QR codes in the terminal",
+      "category": "Utilities",
+      "emoji": "🔳",
+      "summary": "Turn text or a URL into a QR code you can scan from the terminal",
+      "lang": "python",
+      "kind": "cli",
+      "repo": "007Style/qrTxtGen",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "A Python wheel. The bundle build did not run it on Linux.",
+        "windows": "A Python wheel. The bundle build did not run it on Windows."
+      },
+      "install": {
+        "kind": "wheel",
+        "asset": "qrtxtgen-{version}-py3-none-any.whl",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "qrTxtGen",
+            "name": "qrTxtGen"
+          }
+        ],
+        "package": "qrtxtgen",
+        "python": ">=3.9"
+      },
+      "usage": "qrTxtGen [-h] [--save FILE.png] [--error {L,M,Q,H}] text",
+      "flags": [
+        {
+          "flag": "--help",
+          "aliases": [
+            "-h"
+          ],
+          "kind": "bool",
+          "help": "show this help message and exit",
+          "hidden": true
+        },
+        {
+          "flag": "--save",
+          "kind": "path",
+          "arg": "FILE",
+          "help": "Also save the QR code as a PNG image."
+        },
+        {
+          "flag": "--error",
+          "kind": "enum",
+          "help": "Error correction level: L (7%), M (15%), Q (25%), H (30%). Default: M",
+          "default": "M",
+          "choices": [
+            "L",
+            "M",
+            "Q",
+            "H"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "text",
+          "kind": "string",
+          "required": true,
+          "help": "The text or URL to encode."
+        }
+      ]
+    },
+    {
+      "name": "solveDaCube",
+      "title": "Rubik's Cube solver",
+      "category": "Fun",
+      "emoji": "🧊",
+      "summary": "An interactive text-mode Rubik's Cube solver using Kociemba's two-phase algorithm",
+      "lang": "python",
+      "kind": "cli",
+      "repo": "007Style/solveDaCube",
+      "version": "1.0.0",
+      "platforms": {
+        "linux": "partial",
+        "macos": "full",
+        "windows": "partial"
+      },
+      "platform_notes": {
+        "linux": "Needs a C compiler to build its solver extension (build-essential and python3-dev on Debian).",
+        "windows": "Needs the Visual Studio Build Tools to build its solver extension."
+      },
+      "install": {
+        "kind": "wheel",
+        "asset": "solvedacube-{version}-py3-none-any.whl",
+        "checksums": "SHA256SUMS.txt",
+        "bins": [
+          {
+            "path": "solveDaCube",
+            "name": "solveDaCube"
+          }
+        ],
+        "package": "solveDaCube",
+        "python": ">=3.10"
+      },
+      "usage": "solveDaCube [-h] [--version] [--demo]",
+      "flags": [
+        {
+          "flag": "--help",
+          "aliases": [
+            "-h"
+          ],
+          "kind": "bool",
+          "help": "show this help message and exit",
+          "hidden": true
+        },
+        {
+          "flag": "--version",
+          "kind": "bool",
+          "help": "Print version and exit.",
+          "hidden": true
+        },
+        {
+          "flag": "--demo",
+          "kind": "bool",
+          "help": "Run a demo solve on a pre-scrambled cube (no manual input)."
+        }
+      ],
+      "traits": {
+        "long_running": true
+      }
+    },
+    {
+      "name": "beeMon",
+      "title": "beeMon",
+      "category": "Apps",
+      "emoji": "🐝",
+      "summary": "Menu-bar system monitor: CPU per core, memory and network, with a sparkline",
+      "lang": "swift",
+      "kind": "gui",
+      "repo": "007Style/beeMon",
+      "version": "1.0.2",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "beeMon-v{version}.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "app": "beeMon.app",
+        "min_macos": "13.0"
+      },
+      "usage": "open -a beeMon",
+      "flags": []
+    },
+    {
+      "name": "diskPulse",
+      "title": "DiskPulse",
+      "category": "Apps",
+      "emoji": "💿",
+      "summary": "Real-time disk activity in the menu bar",
+      "lang": "swift",
+      "kind": "gui",
+      "repo": "007Style/diskPulse",
+      "version": "1.0.2",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "DiskPulse-{version}.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "app": "DiskPulse.app",
+        "min_macos": "13.0"
+      },
+      "usage": "open -a DiskPulse",
+      "flags": []
+    },
+    {
+      "name": "portWatch",
+      "title": "PortWatch",
+      "category": "Apps",
+      "emoji": "🛰️",
+      "summary": "Menu-bar monitor for open ports and who owns them",
+      "lang": "swift",
+      "kind": "gui",
+      "repo": "007Style/portWatch",
+      "version": "1.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "PortWatch-{version}.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "app": "PortWatch.app",
+        "min_macos": "13.0"
+      },
+      "usage": "open -a PortWatch",
+      "flags": []
+    },
+    {
+      "name": "memSnap",
+      "title": "memSnap",
+      "category": "Apps",
+      "emoji": "🧠",
+      "summary": "Menu-bar memory-pressure monitor with kill rules and notifications",
+      "lang": "swift",
+      "kind": "gui",
+      "repo": "007Style/memSnap",
+      "version": "1.0.2",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "memSnap-{version}.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "app": "memSnap.app",
+        "min_macos": "13.0"
+      },
+      "usage": "open -a memSnap",
+      "flags": []
+    },
+    {
+      "name": "clipVault",
+      "title": "ClipVault",
+      "category": "Apps",
+      "emoji": "📋",
+      "summary": "Clipboard history in the menu bar, kept only in memory",
+      "lang": "swift",
+      "kind": "gui",
+      "repo": "007Style/clipVault",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "ClipVault-{version}.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "app": "ClipVault.app",
+        "min_macos": "13.0"
+      },
+      "usage": "open -a ClipVault",
+      "flags": []
+    },
+    {
+      "name": "beeKey",
+      "title": "beeKey",
+      "category": "Apps",
+      "emoji": "⌨️",
+      "summary": "Mechanical-keyboard sounds and a live typing-speed meter in the menu bar",
+      "lang": "swift",
+      "kind": "gui",
+      "repo": "007Style/beeKey",
+      "version": "1.0.1",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "beeKey-{version}.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "app": "beeKey.app",
+        "min_macos": "13.0"
+      },
+      "usage": "open -a beeKey",
+      "flags": []
+    },
+    {
+      "name": "nBeeMon",
+      "title": "nBeeMon",
+      "category": "Apps",
+      "emoji": "📊",
+      "summary": "A SwiftUI performance monitor in the spirit of nmon",
+      "lang": "swift",
+      "kind": "gui",
+      "repo": "007Style/nBeeMon",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "nBeeMon-1.0.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64",
+          "macos/amd64"
+        ],
+        "app": "nBeeMon.app",
+        "min_macos": "13.0"
+      },
+      "usage": "open -a nBeeMon",
+      "flags": []
+    },
+    {
+      "name": "honeydue-cal-sync",
+      "title": "HoneyDue Calendar Sync",
+      "category": "Apps",
+      "emoji": "🍯",
+      "summary": "Sync work calendar blocks to a personal calendar with no meeting details",
+      "lang": "swift",
+      "kind": "gui",
+      "repo": "007Style/honeydue-cal-sync",
+      "version": "1.0.8",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "HoneyDue-Calendar-Sync-{version}.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "app": "HoneyDueCalSync.app"
+      },
+      "usage": "open -a HoneyDueCalSync",
+      "flags": []
+    },
+    {
+      "name": "beeTerm",
+      "title": "beeTerm",
+      "category": "Apps",
+      "emoji": "🖥️",
+      "summary": "An iTerm2 fork with a small local model that comments on your terminal",
+      "lang": "swift",
+      "kind": "gui",
+      "repo": "007Style/beeTerm",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "beeTerm-{version}.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "app": "beeTerm.app",
+        "min_macos": "13.0"
+      },
+      "usage": "open -a beeTerm",
+      "flags": []
+    },
+    {
+      "name": "procThumper",
+      "title": "procThumper",
+      "category": "Apps",
+      "emoji": "🔥",
+      "summary": "A CPU, GPU and AI stress-test tool with a live Qt window",
+      "lang": "python",
+      "kind": "gui",
+      "repo": "007Style/procThumper",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "macos": "The release is Apple Silicon only. The README says the tool is cross-platform, but no other build is published.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "procThumper-v{version}-macOS.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "app": "procThumper.app",
+        "min_macos": "12.0"
+      },
+      "usage": "open -a procThumper",
+      "flags": []
+    },
+    {
+      "name": "solarView",
+      "title": "solarView",
+      "category": "Apps",
+      "emoji": "☀️",
+      "summary": "Live SolarEdge inverter and battery monitoring over Modbus TCP",
+      "lang": "python",
+      "kind": "gui",
+      "repo": "007Style/solarView",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "macos": "The disk image also holds an Install.command and a READ ME FIRST file.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "dmg",
+        "asset": "solarView-{version}-macos-arm64.dmg",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "app": "solarView.app"
+      },
+      "usage": "open -a solarView",
+      "flags": []
+    },
+    {
+      "name": "piKillView",
+      "title": "piKill viewer",
+      "category": "Apps",
+      "emoji": "🥧",
+      "summary": "A window that shows pi being computed",
+      "lang": "go",
+      "kind": "gui",
+      "repo": "007Style/piKillView",
+      "version": "1.1",
+      "platforms": {
+        "linux": "full",
+        "macos": "full",
+        "windows": "full"
+      },
+      "platform_notes": {
+        "linux": "Built by the project's CI. The bundle build did not run it.",
+        "windows": "Built by the project's CI. The bundle build did not run it."
+      },
+      "install": {
+        "kind": "bare",
+        "asset_by_os": {
+          "linux": "piKillView-linux-{arch}",
+          "macos": "piKillView-{version}-macos-{arch}",
+          "windows": "piKillView-windows-{arch}{exe}"
+        },
+        "tag": "v{version}",
+        "checksums": "digest",
+        "exclude": [
+          "windows/arm64"
+        ],
+        "bins": [
+          {
+            "name": "piKillView"
+          }
+        ]
+      },
+      "usage": "piKillView",
+      "flags": [],
+      "see_also": [
+        "piKill"
+      ]
+    },
+    {
+      "name": "PPC2ARM",
+      "title": "PPC2ARM",
+      "category": "Apps",
+      "emoji": "🏛️",
+      "summary": "A PowerPC to ARM instruction picker, in a retro ISA-museum style",
+      "lang": "python",
+      "kind": "gui",
+      "repo": "007Style/PPC2ARM",
+      "version": "1.0.0",
+      "platforms": {
+        "macos": "full"
+      },
+      "platform_notes": {
+        "linux": "macOS only.",
+        "windows": "macOS only."
+      },
+      "install": {
+        "kind": "app",
+        "asset": "PPC2ARM-{version}-{os}-{arch}.zip",
+        "checksums": "digest",
+        "targets": [
+          "macos/arm64"
+        ],
+        "app": "PPC2ARM.app"
+      },
+      "usage": "open -a PPC2ARM",
+      "flags": []
+    }
+  ]
+}

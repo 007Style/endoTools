@@ -1,0 +1,29 @@
+lstcp 1.0.0 — list all open TCP ports
+
+USAGE
+    lstcp [-h] [-l] [-p PORT] [-r]
+
+OPTIONS
+    -h        Show this help and exit
+    -l        Show LISTEN-state ports only
+    -p PORT   Filter to a specific port number
+    -r        Resolve hostnames (default: numeric addresses only)
+
+OUTPUT
+    Columnar table with one row per open TCP port:
+        PROTO  PORT   STATE        PID    PROCESS
+
+    Sorted ascending by port number.  Color-coded when connected to a TTY:
+    LISTEN state is green, other states are cyan.
+
+REQUIREMENTS
+    POSIX sh, awk, sort; one of: lsof (preferred), ss, netstat
+
+EXAMPLES
+    lstcp
+    lstcp -l
+    lstcp -p 443
+    lstcp -l -p 80
+    lstcp | grep nginx
+
+From the minds of IBM Bob & Daneyand...

@@ -1,0 +1,48 @@
+lsdns 1.0.0 — see which processes are doing DNS lookups
+
+USAGE
+    lsdns [-l DUR] [-c NAME] [-p PID]          summary per process
+    lsdns -e [-l DUR] [-c NAME] [-p PID]       individual lookups
+    lsdns -w [-c NAME] [-p PID]                live stream of lookups
+    sudo lsdns -n [-c NAME] [-p PID]           live stream WITH real hostnames
+    lsdns [-e] -f FILE                         analyse a saved log / capture
+
+OPTIONS
+    -h        Show this help and exit
+    -V        Show version and exit
+    -e        List individual lookups instead of the per-process summary
+    -w        Watch: stream lookups as they happen (Ctrl-C to stop)
+    -l DUR    How far back to look: 30s, 5m, 2h, 1d  (default: 5m)
+    -c NAME   Only processes whose name contains NAME (case-insensitive)
+    -p PID    Only this process id
+    -n        Packet-capture mode: shows the actual hostnames.  Needs root.
+    -f FILE   Read a saved 'log show' / 'tcpdump -k A' text file instead
+
+OUTPUT
+    Summary:   PID  PROCESS  QUERIES  NAMES  TYPES  TOP NAME
+    Lookups:   TIME  PID  PROCESS  TYPE  NAME
+
+    macOS REDACTS hostnames in its system log, so without root the NAME is
+    shown as #xxxxxx — a stable id: the same id is the same hostname, so you
+    can still see "this app asked for one name 400 times".  Use  sudo lsdns -n
+    to see the real names.
+
+REQUIREMENTS
+    macOS: POSIX sh, awk, sort, and /usr/bin/log (built in).  -n also needs
+    tcpdump (built in) and root.
+
+LIMITS
+    -n attributes each packet to the process that sent it; when that is the
+    system resolver (mDNSResponder) the "effective process" that asked is
+    shown instead, when the kernel provides it.  Encrypted DNS (DoH / DoT /
+    ODoH) is invisible to packet capture.
+    The system log truncates process names to 16 characters (macOS).
+
+EXAMPLES
+    lsdns                     # who resolved what in the last 5 minutes
+    lsdns -l 1h -c chrome     # Chrome's lookups over the last hour
+    lsdns -e -p 1234          # every lookup made by pid 1234
+    lsdns -w                  # watch live
+    sudo lsdns -n             # watch live, with real hostnames
+
+From the minds of IBM Bob & Daneyand...
