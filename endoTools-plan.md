@@ -402,7 +402,7 @@ endoTools/
 | 1 | **Release the stragglers** ✅ done 2026-12-11 | Tier 3 shell tools got v1.0.0 releases (script, tarball, checksums) so every tool installs uniformly |
 | 1b | **Release the unreleased tools** ✅ done 2026-12-11 (`dtop` shipped as 0.1.0) | Immediately after phase 1: `dtop`, `qrTxtGen`, `banner`, `procWatch`, `solveDaCube` (and `treemap`, `PPC2x86` if wanted) get v1.0.0 releases and join the bundle |
 | 2 | **Manifest and generator** | `manifest.json` for the full bundle, `endy lint` passes against live GitHub assets |
-| 3 | **Core engine, no UI** | `endy install / upgrade / remove / pin / rollback / doctor / list / info / run`, fully tested |
+| 3 | **Core engine, no UI** | `endy install / upgrade / remove / pin / rollback / doctor / list / info / run`, fully tested. **Done**; see design section 13 |
 | 4 | **TUI shell** | Splash, home, category, detail, theme system, search |
 | 5 | **Flag forms and hand-off** | Forms from manifest, live preview, exec hand-off, history |
 | 6 | **Widgets** | Gauges, sparklines, health summary, tool of the day, updates, recents, favourites |

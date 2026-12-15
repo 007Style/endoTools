@@ -1,5 +1,5 @@
-// Command endy is the endoTools menu and manager. This is the phase 2 build:
-// it reads the manifest and offers lint, list and info. The TUI comes later.
+// Command endy is the endoTools menu and manager. This is the phase 3 build:
+// the engine commands without the TUI, which comes later.
 package main
 
 import (
@@ -28,6 +28,15 @@ Usage:
   endy list [-c CATEGORY] [-p]      list tools (-p: only those that run on this machine)
   endy info TOOL                    show everything the manifest knows about a tool
   endy lint [-live] [-f FILE]       check the manifest (-live also checks GitHub releases)
+  endy install TOOL... | --all      download, verify and install tools
+  endy upgrade [-n] [TOOL...]       upgrade installed tools whose release is newer (-n: list only)
+  endy remove TOOL...               uninstall
+  endy pin TOOL...                  hold a tool at its installed version
+  endy unpin TOOL...                let a pinned tool follow releases again
+  endy rollback TOOL...             switch back to the previous version (and pin it)
+  endy run [--stay] [--script] TOOL [-- ARGS...]
+                                    run a tool by manifest name; exits with the tool's own code
+  endy doctor [-offline]            check links, PATH, checksums and python
   endy version                      print the version
 
 ` + manifest.Tagline + "\n"
@@ -35,6 +44,11 @@ Usage:
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
 func run(args []string, out, errw io.Writer) int {
+	return runEnv(defaultEnv(out, errw), args)
+}
+
+func runEnv(e *env, args []string) int {
+	out, errw := e.out, e.errw
 	if len(args) == 0 {
 		fmt.Fprint(errw, usage)
 		return 2
@@ -46,6 +60,22 @@ func run(args []string, out, errw io.Writer) int {
 		return cmdInfo(args[1:], out, errw)
 	case "lint":
 		return cmdLint(args[1:], out, errw)
+	case "install":
+		return e.cmdInstall(args[1:])
+	case "upgrade":
+		return e.cmdUpgrade(args[1:])
+	case "remove":
+		return e.cmdRemove(args[1:])
+	case "pin":
+		return e.cmdPin(args[1:], true)
+	case "unpin":
+		return e.cmdPin(args[1:], false)
+	case "rollback":
+		return e.cmdRollback(args[1:])
+	case "run":
+		return e.cmdRun(args[1:])
+	case "doctor":
+		return e.cmdDoctor(args[1:])
 	case "version", "-V", "--version":
 		fmt.Fprintf(out, "endy %s\n%s\n", version, manifest.Tagline)
 		return 0
