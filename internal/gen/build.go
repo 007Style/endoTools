@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/007Style/endoTools/internal/manifest"
@@ -62,6 +63,53 @@ func LoadCatalog(path string) (*Catalog, error) {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return &c, nil
+}
+
+// LoadCatalogDir reads catalog.json and then every *.json file in dir, one
+// Entry per file, in name order. This is how a new tool is added without
+// touching the big file (docs/adding-a-tool.md). A name used twice is an error.
+func LoadCatalogDir(path, dir string) (*Catalog, error) {
+	c, err := LoadCatalog(path)
+	if err != nil {
+		return nil, err
+	}
+	files, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	if err != nil {
+		return nil, err
+	}
+	sort.Strings(files)
+	seen := map[string]bool{}
+	for _, e := range c.Entries {
+		seen[e.Name] = true
+	}
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			return nil, err
+		}
+		dec := json.NewDecoder(bytes.NewReader(b))
+		dec.DisallowUnknownFields()
+		var e Entry
+		if err := dec.Decode(&e); err != nil {
+			return nil, fmt.Errorf("%s: %w", f, err)
+		}
+		if e.Name == "" || strings.TrimSuffix(filepath.Base(f), ".json") != e.Name {
+			return nil, fmt.Errorf("%s: file name must be <name>.json and match the entry's name (%q)", f, e.Name)
+		}
+		if seen[e.Name] {
+			return nil, fmt.Errorf("%s: tool %q is already in the catalog", f, e.Name)
+		}
+		seen[e.Name] = true
+		c.Entries = append(c.Entries, e)
+	}
+	return c, nil
+}
+
+// NewEntry is the starting point for a new tool: a Go tool with a _factory
+// spec, the common case. The caller writes it to catalog.d/<name>.json.
+func NewEntry(name, title, category string, hasSpec bool) Entry {
+	return Entry{Name: name, Title: title, Category: category, Lang: "go",
+		Version: "1.0.0", Preset: "go", Spec: hasSpec}
 }
 
 // Inputs are the directories the builder reads.
