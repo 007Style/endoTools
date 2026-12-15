@@ -10,6 +10,28 @@ import (
 	"github.com/007Style/endoTools/internal/state"
 )
 
+// DiskStat is one mounted volume's fullness.
+type DiskStat struct {
+	Mount   string
+	Percent int
+}
+
+// SysStats holds live system counters for gauges and sparklines.
+type SysStats struct {
+	CPUPercent  int
+	MemPercent  int
+	NetHistory  []int
+	DiskHistory []int
+	Disks       []DiskStat
+}
+
+// HealthItem is one health finding.
+type HealthItem struct {
+	Tool    string
+	Level   string // "ok", "warn", "bad"
+	Summary string
+}
+
 // Backend is everything the menu needs from outside itself. The real one lives
 // in cmd/endy and calls the engine. Tests supply a fake. Nothing in this
 // package opens a file, a socket or a process (design section 5).
@@ -20,8 +42,12 @@ type Backend interface {
 	Version() string
 	Host() string
 	Now() time.Time
+	Uptime() string
 	State() (*state.State, error)
 	Config() state.Config
+	SysStats() SysStats
+	Health() []HealthItem
+	History(limit int) ([]state.HistoryEntry, error)
 
 	// Install installs or upgrades a tool to the manifest version.
 	Install(ctx context.Context, t *manifest.Tool, progress func(install.Event)) error

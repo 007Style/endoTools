@@ -78,7 +78,30 @@ func (f *fake) Target() platform.Target      { return f.tg }
 func (f *fake) Version() string              { return "1.0.0" }
 func (f *fake) Host() string                 { return "mac.local" }
 func (f *fake) Now() time.Time               { return time.Date(2026, 12, 10, 20, 47, 0, 0, time.UTC) }
+func (f *fake) Uptime() string               { return "up 3d 4h" }
 func (f *fake) Config() state.Config         { return f.cfg }
+func (f *fake) SysStats() SysStats {
+	return SysStats{
+		CPUPercent:  38,
+		MemPercent:  71,
+		NetHistory:  []int{10, 20, 30, 50, 30, 10, 10, 20, 40, 50, 70, 50, 30, 10},
+		DiskHistory: []int{10, 10, 20, 10, 10, 10, 30, 10, 10, 10, 10, 20},
+		Disks: []DiskStat{
+			{Mount: "/", Percent: 45},
+			{Mount: "/data", Percent: 91},
+		},
+	}
+}
+func (f *fake) Health() []HealthItem {
+	return []HealthItem{
+		{Tool: "lsdisk", Level: "warn", Summary: "/System/Volumes/Data 91% full"},
+	}
+}
+func (f *fake) History(limit int) ([]state.HistoryEntry, error) {
+	return []state.HistoryEntry{
+		{Tool: "lsdisk", Version: "1.0.0", Command: "lsdisk -w"},
+	}, nil
+}
 func (f *fake) State() (*state.State, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

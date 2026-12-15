@@ -90,6 +90,7 @@ type Model struct {
 	confirm    func() tea.Cmd
 	confirmMsg string
 	result     *Run
+	tickN      int64
 }
 
 // New builds the model. Its size is 0x0 until the first WindowSizeMsg.
@@ -158,7 +159,13 @@ func (m *Model) Init() tea.Cmd {
 	if m.scr == scrSplash {
 		return tea.Tick(800*time.Millisecond, func(time.Time) tea.Msg { return splashDoneMsg{} })
 	}
-	return nil
+	return m.tickCmd()
+}
+
+func (m *Model) tickCmd() tea.Cmd {
+	return tea.Tick(time.Second, func(t time.Time) tea.Msg {
+		return TickMsg{Now: t, Tick: m.tickN + 1}
+	})
 }
 
 // Update handles one message.
@@ -170,6 +177,13 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case splashDoneMsg:
 		if m.scr == scrSplash {
 			m.scr = scrHome
+			return m, m.tickCmd()
+		}
+		return m, nil
+	case TickMsg:
+		m.tickN = msg.Tick
+		if m.scr == scrHome {
+			return m, m.tickCmd()
 		}
 		return m, nil
 	case evMsg:
@@ -192,7 +206,7 @@ func (m *Model) onKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.scr == scrSplash {
 		m.scr = scrHome
-		return m, nil
+		return m, m.tickCmd()
 	}
 	if m.confirm != nil {
 		fn := m.confirm

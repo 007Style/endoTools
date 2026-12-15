@@ -20,7 +20,7 @@ import (
 )
 
 // version is the endy release. It is set by the build with -ldflags.
-var version = "1.0.0-dev"
+var version = "1.0.0"
 
 const usage = `endy - the endoTools menu and manager
 
@@ -51,7 +51,7 @@ func run(args []string, out, errw io.Writer) int {
 
 func runEnv(e *env, args []string) int {
 	out, errw := e.out, e.errw
-	if len(args) == 0 || strings.HasPrefix(args[0], "-") && args[0] != "-V" && args[0] != "-h" {
+	if len(args) == 0 || (strings.HasPrefix(args[0], "-") && args[0] != "-V" && args[0] != "--version" && args[0] != "-v" && args[0] != "-h" && args[0] != "--help") {
 		// With no command, endy opens the menu. Bare flags such as --plain go to it too.
 		if len(args) == 0 && !isTTY(os.Stdin) {
 			fmt.Fprint(errw, usage)
@@ -84,7 +84,7 @@ func runEnv(e *env, args []string) int {
 		return e.cmdRun(args[1:])
 	case "doctor":
 		return e.cmdDoctor(args[1:])
-	case "version", "-V", "--version":
+	case "version", "-V", "--version", "-v":
 		fmt.Fprintf(out, "endy %s\n%s\n", version, manifest.Tagline)
 		return 0
 	case "help", "-h", "--help":

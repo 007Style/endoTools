@@ -100,6 +100,10 @@ func (m *Model) viewTooSmall() string {
 }
 
 func (m *Model) clockLine() string {
+	up := m.b.Uptime()
+	if up != "" {
+		return m.b.Now().Format("15:04") + "  " + m.b.Host() + "  " + up
+	}
 	return m.b.Now().Format("15:04") + "  " + m.b.Host()
 }
 
@@ -178,7 +182,8 @@ func (m *Model) homeBody() []string {
 		out = append(out, th.rule(m.w, leftW+1, '┬'))
 		banner++
 	}
-	paneH := n - banner
+	bottomStrip := m.bottomWidgets(n - banner)
+	paneH := n - banner - len(bottomStrip)
 	if paneH < 1 {
 		return out
 	}
@@ -186,6 +191,27 @@ func (m *Model) homeBody() []string {
 	right := m.rightPane(rightW-2, paneH)
 	for i := 0; i < paneH; i++ {
 		out = append(out, th.split2(left[i], right[i], leftW, m.w))
+	}
+	out = append(out, bottomStrip...)
+	return out
+}
+
+func (m *Model) bottomWidgets(availH int) []string {
+	if availH < 12 {
+		return nil
+	}
+	th := m.th
+	var out []string
+	out = append(out, th.rule(m.w, leftW+1, '┴'))
+	hl := renderHealthLine(m.b.Health(), m.w-4, th)
+	if hl != "" {
+		out = append(out, th.row(th.blank(2)+hl, m.w))
+	}
+	if availH >= 15 {
+		tip := renderTipLine(m.m, m.tg, m.tickN, m.w-4, th)
+		if tip != "" {
+			out = append(out, th.row(th.blank(2)+tip, m.w))
+		}
 	}
 	return out
 }
@@ -301,6 +327,21 @@ func (m *Model) card(t *manifest.Tool, w, h int) []string {
 	}
 	add(th.txt(statusRole(s), s.Glyph()+" "+st) + badges)
 	add(th.txt(RoleDim, platformLine(t)))
+
+	stats := m.b.SysStats()
+	rem := h - len(out)
+	if rem >= 3 {
+		add("")
+		if g := renderGaugesStrip(stats, w-4, th); g != "" {
+			add(g)
+		}
+		if rem >= 4 {
+			if sp := renderSparksStrip(stats, w-4, th); sp != "" {
+				add(sp)
+			}
+		}
+	}
+
 	for len(out) < h {
 		out = append(out, "")
 	}
@@ -433,7 +474,13 @@ func (m *Model) detailBody() []string {
 	}
 	if s == NotInstalled {
 		add("")
-		add(th.txt(RoleDim, "Run is unavailable until this is installed. Press Enter or i to install it."))
+		if m.isApp(t) {
+			add(th.txt(RoleDim, "Not installed in /Applications."))
+			add(th.txt(RoleDim, "macOS may show a first-launch Gatekeeper prompt for apps that are not notarised."))
+			add(th.txt(RoleAccent, "Press Enter or i to download, mount and install into /Applications."))
+		} else {
+			add(th.txt(RoleDim, "Run is unavailable until this is installed. Press Enter or i to install it."))
+		}
 	}
 	var rows []string
 	for _, l := range out {

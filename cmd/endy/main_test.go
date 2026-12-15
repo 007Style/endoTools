@@ -38,9 +38,17 @@ func TestListAndInfo(t *testing.T) {
 }
 
 func TestVersionCarriesTagline(t *testing.T) {
-	_, out, _ := do("version")
-	if !strings.HasSuffix(strings.TrimSpace(out), manifest.Tagline) || strings.Contains(out, "…") || strings.Contains(out, "...") {
-		t.Fatalf("version output: %q", out)
+	for _, flag := range []string{"version", "-V", "--version", "-v"} {
+		c, out, _ := do(flag)
+		if c != 0 {
+			t.Errorf("%s exit code: %d", flag, c)
+		}
+		if !strings.HasPrefix(out, "endy 1.0.0\n") {
+			t.Errorf("%s prefix: %q", flag, out)
+		}
+		if !strings.HasSuffix(strings.TrimSpace(out), manifest.Tagline) || strings.Contains(out, "…") || strings.Contains(out, "...") {
+			t.Fatalf("%s output: %q", flag, out)
+		}
 	}
 }
 

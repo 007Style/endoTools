@@ -16,19 +16,26 @@ import (
 	"github.com/007Style/endoTools/internal/manifest"
 	"github.com/007Style/endoTools/internal/platform"
 	"github.com/007Style/endoTools/internal/state"
+	"github.com/007Style/endoTools/internal/tui"
 )
+
+type diskStatInfo struct {
+	Mount   string
+	Percent int
+}
 
 // backend is the real tui.Backend: it calls the engine and nothing else, so
 // the menu itself never touches the disk (design section 5).
 type backend struct {
-	e    *env
-	m    *manifest.Manifest
-	h    *state.Home
-	eng  *install.Engine
-	mu   sync.Mutex
-	help map[string]string // "name@version" -> -h output
-	// themeOverride is set by --theme: it is for one run and is not written.
+	e             *env
+	m             *manifest.Manifest
+	h             *state.Home
+	eng           *install.Engine
+	mu            sync.Mutex
+	help          map[string]string // "name@version" -> -h output
 	themeOverride bool
+	netHistory    []int
+	diskHistory   []int
 }
 
 func newBackend(e *env, m *manifest.Manifest, h *state.Home) *backend {
@@ -49,6 +56,72 @@ func (b *backend) Host() string {
 func (b *backend) Config() state.Config {
 	c, _ := b.h.LoadConfig() // a bad file gives the defaults; doctor reports it
 	return c
+}
+
+func (b *backend) Uptime() string {
+	d := getUptimeDuration()
+	if d <= 0 {
+		return ""
+	}
+	days := int(d.Hours() / 24)
+	hours := int(d.Hours()) % 24
+	mins := int(d.Minutes()) % 60
+	if days > 0 {
+		return fmt.Sprintf("up %dd %dh", days, hours)
+	}
+	if hours > 0 {
+		return fmt.Sprintf("up %dh %dm", hours, mins)
+	}
+	return fmt.Sprintf("up %dm", mins)
+}
+
+func (b *backend) SysStats() tui.SysStats {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	var ds []tui.DiskStat
+	for _, d := range sampleDisks() {
+		ds = append(ds, tui.DiskStat{Mount: d.Mount, Percent: d.Percent})
+	}
+	b.netHistory = append(b.netHistory, sampleNetActivity())
+	if len(b.netHistory) > 30 {
+		b.netHistory = b.netHistory[len(b.netHistory)-30:]
+	}
+	b.diskHistory = append(b.diskHistory, sampleDiskActivity())
+	if len(b.diskHistory) > 30 {
+		b.diskHistory = b.diskHistory[len(b.diskHistory)-30:]
+	}
+	return tui.SysStats{
+		CPUPercent:  sampleCPU(),
+		MemPercent:  sampleMem(),
+		NetHistory:  append([]int(nil), b.netHistory...),
+		DiskHistory: append([]int(nil), b.diskHistory...),
+		Disks:       ds,
+	}
+}
+
+func (b *backend) Health() []tui.HealthItem {
+	var items []tui.HealthItem
+	for _, d := range sampleDisks() {
+		if d.Percent >= 90 {
+			items = append(items, tui.HealthItem{
+				Tool:    "lsdisk",
+				Level:   "warn",
+				Summary: fmt.Sprintf("%s %d%% full", d.Mount, d.Percent),
+			})
+		}
+	}
+	if len(items) == 0 {
+		items = append(items, tui.HealthItem{
+			Tool:    "system",
+			Level:   "ok",
+			Summary: "All systems healthy",
+		})
+	}
+	return items
+}
+
+func (b *backend) History(limit int) ([]state.HistoryEntry, error) {
+	return b.h.History(limit)
 }
 
 func (b *backend) Install(ctx context.Context, t *manifest.Tool, p func(install.Event)) error {
