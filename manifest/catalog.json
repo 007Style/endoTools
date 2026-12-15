@@ -107,6 +107,13 @@
       },
       "args": [
         {
+          "name": "HOST",
+          "kind": "host",
+          "required": true,
+          "variadic": true,
+          "help": "Servers to probe: HOST or HOST:PORT (port defaults to 443; URLs and [::1]:port accepted)"
+        },
+        {
           "name": "FILE",
           "kind": "path",
           "required": true,

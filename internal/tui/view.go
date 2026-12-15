@@ -36,6 +36,10 @@ func (m *Model) View() string {
 		lines = m.frame(m.helpTitle, m.helpPos(), m.helpBody(), "↑↓ PgUp PgDn scroll   g/G top/bottom   Esc back")
 	case scrAbout:
 		lines = m.frame("About", "", m.aboutBody(), "Esc back")
+	case scrMode:
+		lines = m.frame(m.modeTitle(), "", m.modeBody(), "↑↓ move  Enter choose  Esc back")
+	case scrForm:
+		lines = m.frame(m.formTitle(), "", m.formBody(), m.formKeys())
 	case scrManage:
 		lines = m.frame("Manage", m.manageCount(), m.manageBody(), "Space select  i install  u upgrade  p pin  r rollback  d remove  a all  Esc back")
 	}
@@ -329,18 +333,25 @@ func (m *Model) detailTitle() string {
 	return m.det.Category + " › " + m.det.Name
 }
 
+func (m *Model) modeTitle() string {
+	if m.det == nil {
+		return ""
+	}
+	return m.det.Name + " › how to use it"
+}
+
 func (m *Model) detailKeys() string {
 	t := m.det
 	if t == nil {
 		return ""
 	}
 	s, _ := m.status(t)
-	main := "Enter run"
+	main := "Enter open"
 	switch s {
 	case NotInstalled:
 		main = "Enter/i install"
 	case UpdateAvail:
-		main = "Enter run  u upgrade"
+		main = "Enter open  u upgrade"
 	}
 	return main + "  h help  o repo  r release  p pin  f fav  d remove  b rollback  Esc back"
 }
@@ -406,17 +417,13 @@ func (m *Model) detailBody() []string {
 		add(th.txt(RoleDim, "Careful   ") + th.txt(RoleWarn, strings.Join(tr, ", ")))
 	}
 	add("")
-	if len(t.Examples) > 0 {
+	if sc := m.scenarios(t); len(sc) > 0 {
 		add(th.txt(RoleAccent, "Scenarios"))
 		room := m.bodyH() - len(out) - 2
-		lo, hi := window(m.scenI, max(room, 1), len(t.Examples))
+		lo, hi := window(m.scenI, max(room, 1), len(sc))
 		for i := lo; i < hi; i++ {
-			e := t.Examples[i]
-			cmd := strings.TrimSpace(t.Name + " " + strings.Join(e.Argv, " "))
-			if e.Sudo {
-				cmd = "sudo " + cmd
-			}
-			line := th.rightAlign(th.txt(RoleBody, e.Title), th.txt(RoleDim, cmd), w-2)
+			e := sc[i]
+			line := th.rightAlign(th.txt(RoleBody, e.Title), th.txt(RoleDim, e.Command(t)), w-2)
 			if i == m.scenI && s != NotInstalled {
 				out = append(out, th.txt(RoleSelect, "▸ ")+th.fit(plain(line), w))
 			} else {

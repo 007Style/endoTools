@@ -375,8 +375,19 @@ func checkArgs(t *Tool, add adder) {
 		if !argKind[a.Kind] {
 			add(t.Name, 0, "arg %s has unknown kind %q", a.Name, a.Kind)
 		}
-		if a.Variadic && i != len(t.Args)-1 {
+		// With modes, each mode is its own usage form, so "last" is judged
+		// within the mode's own args (lscert: HOST in one, FILE in another).
+		if a.Variadic && len(t.Modes) == 0 && i != len(t.Args)-1 {
 			add(t.Name, 0, "variadic arg %s must be last", a.Name)
+		}
+	}
+	for _, m := range t.Modes {
+		for i, name := range m.Args {
+			for _, a := range t.Args {
+				if a.Name == name && a.Variadic && i != len(m.Args)-1 {
+					add(t.Name, 11, "mode %s: variadic arg %s must be last", m.Name, a.Name)
+				}
+			}
 		}
 	}
 }

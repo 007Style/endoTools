@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -65,6 +66,13 @@ func menuRig(t *testing.T) *rig {
 	r.e.m.Categories = []string{"Network", "Storage"}
 	r.e.m.Tools[0].Category, r.e.m.Tools[1].Category = "Network", "Storage"
 	r.e.m.Tools[0].Examples = []manifest.Example{{Title: "Check it", Argv: []string{"-w"}}}
+	r.e.m.Tools[0].Flags = []manifest.Flag{
+		{Flag: "-w", Kind: "bool", Help: "warn only"},
+		{Flag: "-a", Kind: "bool", Help: "include all"},
+		{Flag: "-n", Kind: "int", Arg: "N", Help: "how many", Min: ip(1), Max: ip(100)},
+		{Flag: "-c", Kind: "string", Arg: "TEXT", Help: "contains"},
+		{Flag: "-p", Kind: "string", Arg: "PASS", Help: "password", Secret: true}}
+	r.e.m.Tools[0].Args = []manifest.Arg{{Name: "FILE", Kind: "path", Variadic: true}}
 	return r
 }
 
@@ -127,14 +135,85 @@ func TestPlainMenuSearchBadInputAndEOF(t *testing.T) {
 	}
 }
 
-func TestPlainMenuTypedArgumentsAreQuoted(t *testing.T) {
+func ip(n int) *int { return &n }
+
+// Choosing "Choose the options yourself" asks one question per row.
+func TestPlainFormAsksOneQuestionPerRow(t *testing.T) {
 	r := menuRig(t)
 	r.do("install", "lsx")
 	h, _ := r.e.openHome()
 	var out strings.Builder
-	res, _ := r.e.plainMenu(r.e.m, h, strings.NewReader("1\n1\n-a -n 5\ny\n"), &out)
-	if res == nil || strings.Join(res.Args, "|") != "-a|-n|5" {
+	// cat 1, tool 1, scenario 2 (the blank form), then answers for rows:
+	// -w y, -a (Enter = no), -n 500 (too big, asked again) then 5, -c "my text", -p secret, FILE "a b.pem", then run
+	in := "1\n1\n2\ny\n\n500\n5\nmy text\nhunter2\n\"a b.pem\"\ny\n"
+	res, err := r.e.plainMenu(r.e.m, h, strings.NewReader(in), &out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res == nil || strings.Join(res.Args, "|") != "-w|-n|5|-c|my text|-p|hunter2|a b.pem" {
+		t.Fatalf("res %+v\n%s", res, out.String())
+	}
+	for _, want := range []string{"-n N [", "must be at most 100", "-p PASS [", "Command: lsx -w -n 5 -c 'my text' -p ••• 'a b.pem'", "Run? [Y/n]"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output lacks %q:\n%s", want, out.String())
+		}
+	}
+	if strings.Contains(out.String(), "hunter2") {
+		t.Errorf("the secret was printed:\n%s", out.String())
+	}
+}
+
+func TestPlainFormDeclineGoesBack(t *testing.T) {
+	r := menuRig(t)
+	r.do("install", "lsx")
+	h, _ := r.e.openHome()
+	var out strings.Builder
+	res, _ := r.e.plainMenu(r.e.m, h, strings.NewReader("1\n1\n1\nn\nb\nq\n"), &out)
+	if res != nil {
 		t.Errorf("res %+v", res)
+	}
+}
+
+func TestPlainFormRepeatsAWrongYesNoAnswer(t *testing.T) {
+	r := menuRig(t)
+	r.do("install", "lsx")
+	h, _ := r.e.openHome()
+	var out strings.Builder
+	res, _ := r.e.plainMenu(r.e.m, h, strings.NewReader("1\n1\n2\nmaybe\ny\n\n\n\n\n\ny\n"), &out)
+	if res == nil || strings.Join(res.Args, "|") != "-w" || !strings.Contains(out.String(), "answer y or n") {
+		t.Errorf("res %+v\n%s", res, out.String())
+	}
+}
+
+func TestPlainFormLastTimeIsOfferedAndSecretsAreNotSaved(t *testing.T) {
+	r := menuRig(t)
+	r.do("install", "lsx")
+	h, _ := r.e.openHome()
+	var out strings.Builder
+	run := &tui.Run{Tool: "lsx", Args: []string{"-n", "7", "-p", "hunter2", "f.pem"}}
+	r.e.remember(r.e.m, h, run)
+	st, _ := h.Load()
+	if _, argv, ok := st.Last("lsx"); !ok || strings.Join(argv, "|") != "-n|7|f.pem" {
+		t.Fatalf("last = %v", argv)
+	}
+	if b, _ := os.ReadFile(h.StatePath()); strings.Contains(string(b), "hunter2") {
+		t.Fatalf("a secret reached state.json:\n%s", b)
+	}
+	// "Last time" is scenario 1 and fills the form
+	res, _ := r.e.plainMenu(r.e.m, h, strings.NewReader("1\n1\n1\n\n"), &out)
+	if res == nil || strings.Join(res.Args, "|") != "-n|7|f.pem" || !strings.Contains(out.String(), "Last time") {
+		t.Errorf("res %+v\n%s", res, out.String())
+	}
+}
+
+func TestRememberFlagsOffSavesNothing(t *testing.T) {
+	r := menuRig(t)
+	r.do("install", "lsx")
+	h, _ := r.e.openHome()
+	os.WriteFile(h.ConfigPath(), []byte("remember_flags = false\n"), 0o644)
+	r.e.remember(r.e.m, h, &tui.Run{Tool: "lsx", Args: []string{"-w"}})
+	if st, _ := h.Load(); len(st.LastArgs) != 0 {
+		t.Errorf("last args = %v", st.LastArgs)
 	}
 }
 
@@ -154,6 +233,94 @@ func TestHandOffExecsAfterRecordingHistory(t *testing.T) {
 	}
 	h, _ := r.e.openHome()
 	if es, _ := h.History(0); len(es) != 1 || es[0].Command != "lsx -w 'a b'" {
+		t.Errorf("history = %+v", es)
+	}
+}
+
+func TestHandOffMasksSecretsInHistoryAndTheEchoButPassesTheRealValue(t *testing.T) {
+	r := menuRig(t)
+	r.do("install", "lsx")
+	var argv []string
+	r.e.exec = func(p string, a []string) error { argv = a; return errors.New("stop") }
+	r.out.Reset()
+	r.e.handOff(&tui.Run{Tool: "lsx", Args: []string{"-n", "3", "-p", "hunter2", "my file.pem"}}, false)
+	if strings.Join(argv, "|") != "lsx|-n|3|-p|hunter2|my file.pem" {
+		t.Errorf("the tool must get the real value: %q", argv)
+	}
+	if !strings.Contains(r.out.String(), "$ lsx -n 3 -p ••• 'my file.pem'") || strings.Contains(r.out.String(), "hunter2") {
+		t.Errorf("echo = %q", r.out)
+	}
+	h, _ := r.e.openHome()
+	es, _ := h.History(0)
+	if len(es) != 1 || es[0].Command != "lsx -n 3 -p ••• 'my file.pem'" {
+		t.Errorf("history = %+v", es)
+	}
+	if b, _ := os.ReadFile(h.HistoryPath()); strings.Contains(string(b), "hunter2") {
+		t.Errorf("history.log holds the secret: %s", b)
+	}
+	if b, _ := os.ReadFile(h.StatePath()); strings.Contains(string(b), "hunter2") {
+		t.Errorf("state.json holds the secret: %s", b)
+	}
+	st, _ := h.Load()
+	if _, last, ok := st.Last("lsx"); !ok || strings.Join(last, "|") != "-n|3|my file.pem" {
+		t.Errorf("last = %q", last)
+	}
+}
+
+func TestHandOffWithSudoKeepsTheMaskAligned(t *testing.T) {
+	r := menuRig(t)
+	r.do("install", "lsx")
+	if _, err := exec.LookPath("sudo"); err != nil {
+		t.Skip("no sudo here")
+	}
+	var argv []string
+	r.e.exec = func(p string, a []string) error { argv = a; return errors.New("stop") }
+	r.out.Reset()
+	r.e.handOff(&tui.Run{Tool: "lsx", Sudo: true, Args: []string{"-p", "hunter2"}}, false)
+	if len(argv) < 4 || argv[0] != "sudo" || argv[len(argv)-1] != "hunter2" {
+		t.Fatalf("argv = %q", argv)
+	}
+	if strings.Contains(r.out.String(), "hunter2") || !strings.Contains(r.out.String(), "-p •••") {
+		t.Errorf("echo = %q", r.out)
+	}
+}
+
+func TestHandOffRunsTheModesOwnCommand(t *testing.T) {
+	r := menuRig(t)
+	r.e.m.Tools[0].Install.Bins = []manifest.Bin{{Path: "lsx", Name: "lsx"}, {Path: "lsx", Name: "lsx-two"}}
+	n, b := asset("lsx", "1.0.0", "echo hi")
+	r.src.files[n] = b
+	if c := r.do("install", "lsx"); c != 0 {
+		t.Fatal(r.err)
+	}
+	var argv []string
+	r.e.exec = func(p string, a []string) error { argv = a; return errors.New("stop") }
+	r.e.handOff(&tui.Run{Tool: "lsx", Bin: "lsx-two", Args: []string{"-w"}}, false)
+	if len(argv) == 0 || argv[0] != "lsx-two" {
+		t.Errorf("argv = %q", argv)
+	}
+	r.err.Reset()
+	if c := r.e.handOff(&tui.Run{Tool: "lsx", Bin: "rm"}, false); c == 0 || !strings.Contains(r.err.String(), `no command "rm"`) {
+		t.Errorf("a bin the tool does not own must be refused: %d %q", c, r.err)
+	}
+}
+
+func TestHandOffMissingToolOffersToInstall(t *testing.T) {
+	r := menuRig(t)
+	if c := r.e.handOff(&tui.Run{Tool: "lsx"}, false); c != exitMissing || !strings.Contains(r.err.String(), "endy install lsx") {
+		t.Errorf("exit %d: %q", c, r.err)
+	}
+}
+
+func TestHandOffStayAndExecAgreeOnWhatTheyRecord(t *testing.T) {
+	r := menuRig(t)
+	r.do("install", "lsx")
+	r.e.exec = func(string, []string) error { return errors.New("stop") }
+	r.e.handOff(&tui.Run{Tool: "lsx", Args: []string{"-p", "s3"}}, false)
+	r.e.handOff(&tui.Run{Tool: "lsx", Args: []string{"-p", "s3"}}, true)
+	h, _ := r.e.openHome()
+	es, _ := h.History(0)
+	if len(es) != 2 || es[0].Command != es[1].Command || strings.Contains(es[0].Command, "s3") {
 		t.Errorf("history = %+v", es)
 	}
 }

@@ -160,3 +160,35 @@ func TestSaveTheme(t *testing.T) {
 		t.Error("an unknown theme was accepted")
 	}
 }
+
+func TestLastArgsRoundTripAndForget(t *testing.T) {
+	s := New()
+	s.SetLast("lsdns", "watch", []string{"-c", "chrome"})
+	if mode, argv, ok := s.Last("lsdns"); !ok || mode != "watch" || strings.Join(argv, " ") != "-c chrome" {
+		t.Fatalf("last = %q %v %v", mode, argv, ok)
+	}
+	s.SetLast("lsdisk", "", []string{"-w"})
+	if mode, _, ok := s.Last("lsdisk"); !ok || mode != "" {
+		t.Errorf("mode = %q ok %v", mode, ok)
+	}
+	// running with nothing forgets, so "no arguments" is not offered back
+	s.SetLast("lsdns", "", nil)
+	if _, _, ok := s.Last("lsdns"); ok || s.LastMode["lsdns"] != "" {
+		t.Error("an empty run should clear the entry and its mode")
+	}
+	// and survives a save and a load
+	h := home(t)
+	if err := h.Save(s); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := h.Load()
+	if _, argv, ok := got.Last("lsdisk"); !ok || strings.Join(argv, " ") != "-w" {
+		t.Errorf("after reload: %v %v", argv, ok)
+	}
+}
+
+func TestQuoteLeavesTheMaskAlone(t *testing.T) {
+	if got := QuoteArgv([]string{"-p", Mask, "a b"}); got != "-p ••• 'a b'" {
+		t.Errorf("got %s", got)
+	}
+}

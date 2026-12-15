@@ -136,3 +136,32 @@ func (b *backend) CheckRun(t *manifest.Tool) error {
 	_, _, err := launch.Build(b.h, b.m, b.e.appsDir, t.Name, nil, false)
 	return err
 }
+
+// Copy puts text on the system clipboard with the platform's own command.
+func (b *backend) Copy(text string) error {
+	var c *exec.Cmd
+	switch runtime.GOOS {
+	case "darwin":
+		c = exec.Command("pbcopy")
+	case "windows":
+		c = exec.Command("clip")
+	default:
+		switch {
+		case os.Getenv("WAYLAND_DISPLAY") != "" && haveCmd("wl-copy"):
+			c = exec.Command("wl-copy")
+		case haveCmd("xclip"):
+			c = exec.Command("xclip", "-selection", "clipboard")
+		case haveCmd("xsel"):
+			c = exec.Command("xsel", "--clipboard", "--input")
+		default:
+			return fmt.Errorf("no clipboard command found (tried wl-copy, xclip, xsel)")
+		}
+	}
+	c.Stdin = strings.NewReader(text)
+	return c.Run()
+}
+
+func haveCmd(name string) bool {
+	_, err := exec.LookPath(name)
+	return err == nil
+}

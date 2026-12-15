@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	"github.com/007Style/endoTools/internal/manifest"
 	"github.com/007Style/endoTools/internal/state"
@@ -23,6 +24,20 @@ type Request struct {
 	Version string   // installed version, for history
 	Argv    []string // Argv[0] is the command name as the user would type it
 	Stay    bool     // run as a child and come back, instead of replacing endy
+	// Secret holds indexes into Argv whose values must never be written to
+	// history.log or echoed (design section 2.4). The real value is still passed.
+	Secret []int
+}
+
+// Shown is Argv with secret values masked, for history and the echoed command.
+func (r Request) Shown() []string {
+	out := append([]string(nil), r.Argv...)
+	for _, i := range r.Secret {
+		if i >= 0 && i < len(out) {
+			out[i] = state.Mask
+		}
+	}
+	return out
 }
 
 // ErrNotFound means the command is neither in endy's bin nor on PATH.
@@ -79,10 +94,27 @@ func Resolve(h *state.Home, name string) (string, error) {
 
 // Build makes the Request for `endy run tool args...`. An app is opened with
 // the macOS `open` command because it has no command line of its own.
+// A tool name that is one of a tool's commands (qdecrypt) runs that command.
 func Build(h *state.Home, m *manifest.Manifest, appsDir, name string, args []string, stay bool) (Request, string, error) {
+	return BuildBin(h, m, appsDir, name, "", args, stay)
+}
+
+// BuildBin is Build with the command named. bin must be one of the tool's own
+// commands (a form mode picks qencrypt or qdecrypt); "" means the default.
+func BuildBin(h *state.Home, m *manifest.Manifest, appsDir, name, bin string, args []string, stay bool) (Request, string, error) {
 	t, cmd, err := Lookup(m, name)
 	if err != nil {
 		return Request{}, "", err
+	}
+	if bin != "" {
+		ok := false
+		for _, b := range t.Install.Bins {
+			ok = ok || b.Name == bin
+		}
+		if !ok {
+			return Request{}, "", fmt.Errorf("%s has no command %q", t.Name, bin)
+		}
+		cmd = bin
 	}
 	st, err := h.Load()
 	if err != nil {
@@ -108,7 +140,40 @@ func Build(h *state.Home, m *manifest.Manifest, appsDir, name string, args []str
 		return Request{}, "", err
 	}
 	req.Argv = append([]string{cmd}, args...)
+	req.Secret = secretIndexes(t, req.Argv)
 	return req, p, nil
+}
+
+// StripSecrets removes every secret flag and its value from args (the
+// arguments after the command name). The last-used arguments are saved from
+// this, so a password never reaches state.json.
+func StripSecrets(t *manifest.Tool, args []string) []string {
+	argv := append([]string{""}, args...)
+	drop := map[int]bool{}
+	for _, i := range secretIndexes(t, argv) {
+		drop[i], drop[i-1] = true, true
+	}
+	var out []string
+	for i, a := range argv {
+		if i > 0 && !drop[i] {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// secretIndexes finds the values of flags the manifest marks secret. It works
+// from the manifest, not from what the caller says, so `endy run` and the menu
+// mask the same things.
+func secretIndexes(t *manifest.Tool, argv []string) []int {
+	var out []int
+	for i := 1; i+1 < len(argv); i++ {
+		if f := t.FlagByToken(argv[i]); f != nil && f.Secret && strings.HasPrefix(argv[i], "-") {
+			out = append(out, i+1)
+			i++
+		}
+	}
+	return out
 }
 
 func appPath(appsDir string, t *manifest.Tool) (string, error) {
@@ -123,7 +188,7 @@ func appPath(appsDir string, t *manifest.Tool) (string, error) {
 // after a successful exec endy no longer exists to do it.
 func Record(h *state.Home, req Request) error {
 	cwd, _ := os.Getwd()
-	return h.AppendHistory(req.Tool, req.Version, cwd, req.Argv)
+	return h.AppendHistory(req.Tool, req.Version, cwd, req.Shown())
 }
 
 // Child runs the command as a child process and returns its exit code. A

@@ -73,6 +73,7 @@ type State struct {
 	Favourites      []string             `json:"favourites"`
 	LastUpdateCheck string               `json:"last_update_check,omitempty"`
 	LastArgs        map[string][]string  `json:"last_args,omitempty"`
+	LastMode        map[string]string    `json:"last_mode,omitempty"`
 	SeenTools       []string             `json:"seen_tools,omitempty"`
 }
 
@@ -82,6 +83,37 @@ const stateVersion = 1
 func New() *State {
 	return &State{Version: stateVersion, Installed: map[string]Installed{},
 		Favourites: []string{}, LastArgs: map[string][]string{}}
+}
+
+// Mask stands in for a secret value wherever a command is shown or logged.
+const Mask = "•••"
+
+// Last returns the arguments a tool was last run with, and the mode they were
+// for ("" when the tool has none). ok is false when it was never run from the
+// menu. Secrets are never stored (design section 2.4).
+func (s *State) Last(tool string) (mode string, argv []string, ok bool) {
+	argv, ok = s.LastArgs[tool]
+	return s.LastMode[tool], argv, ok
+}
+
+// SetLast remembers how a tool was last run. Running with nothing forgets the
+// old entry: "no arguments" is not worth offering back.
+func (s *State) SetLast(tool, mode string, argv []string) {
+	delete(s.LastArgs, tool)
+	delete(s.LastMode, tool)
+	if len(argv) == 0 {
+		return
+	}
+	if s.LastArgs == nil {
+		s.LastArgs = map[string][]string{}
+	}
+	s.LastArgs[tool] = append([]string{}, argv...)
+	if mode != "" {
+		if s.LastMode == nil {
+			s.LastMode = map[string]string{}
+		}
+		s.LastMode[tool] = mode
+	}
 }
 
 // Load reads state.json. A missing file is an empty state. A newer file
@@ -177,6 +209,9 @@ const historyLimit = 1 << 20 // 1 MiB
 
 // Quote shell-quotes one word so a history line can be pasted into a shell.
 func Quote(s string) string {
+	if s == Mask {
+		return s
+	}
 	if s != "" && strings.IndexFunc(s, func(r rune) bool {
 		return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("-_./=:@%+,", r))
 	}) < 0 {

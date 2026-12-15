@@ -95,6 +95,13 @@ func TestRulesFire(t *testing.T) {
 		{"mode bin unknown", 11, func(m *Manifest) {
 			m.Tools[0].Modes = []Mode{{Name: "a", Title: "A", Bin: "zzz"}}
 		}},
+		{"variadic arg not last", 0, func(m *Manifest) {
+			m.Tools[0].Args = []Arg{{Name: "A", Kind: "string", Variadic: true}, {Name: "B", Kind: "string"}}
+		}},
+		{"variadic arg not last in a mode", 11, func(m *Manifest) {
+			m.Tools[0].Args = []Arg{{Name: "A", Kind: "string", Variadic: true}, {Name: "B", Kind: "string"}}
+			m.Tools[0].Modes = []Mode{{Name: "a", Title: "A", Args: []string{"A", "B"}}}
+		}},
 		{"secret on int", 0, func(m *Manifest) { m.Tools[0].Flags[1].Secret = true }},
 		{"description markup", 12, func(m *Manifest) { m.Tools[0].Description = "# heading" }},
 		{"description link", 12, func(m *Manifest) { m.Tools[0].Description = "see [x](http://y)" }},
@@ -117,6 +124,17 @@ func TestRulesFire(t *testing.T) {
 				t.Fatalf("rule %d did not fire; got %v", c.rule, ps)
 			}
 		})
+	}
+}
+
+// lscert has two usage forms, each with its own variadic argument. That is fine
+// when every mode keeps its variadic last, so it is judged per mode.
+func TestVariadicArgsAreJudgedPerMode(t *testing.T) {
+	m := good()
+	m.Tools[0].Args = []Arg{{Name: "HOST", Kind: "host", Variadic: true}, {Name: "FILE", Kind: "path", Variadic: true}}
+	m.Tools[0].Modes = []Mode{{Name: "probe", Title: "Probe", Args: []string{"HOST"}}, {Name: "file", Title: "File", Args: []string{"FILE"}}}
+	if ps := Validate(m, Options{}); len(ps) != 0 {
+		t.Errorf("unexpected problems: %v", ps)
 	}
 }
 

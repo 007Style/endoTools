@@ -37,6 +37,8 @@ type Backend interface {
 	Open(url string) error
 	// CheckRun says whether t can be launched now, with a reason when not.
 	CheckRun(t *manifest.Tool) error
+	// Copy puts text on the clipboard.
+	Copy(text string) error
 }
 
 // Run is what the menu hands back when the user chooses to run something.
@@ -45,4 +47,8 @@ type Run struct {
 	Tool string
 	Args []string
 	Sudo bool
+	// Mode is the form's mode, and Bin the command that mode runs. Bin is ""
+	// for the tool's first command.
+	Mode string
+	Bin  string
 }

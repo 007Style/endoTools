@@ -404,7 +404,7 @@ endoTools/
 | 2 | **Manifest and generator** | `manifest.json` for the full bundle, `endy lint` passes against live GitHub assets |
 | 3 | **Core engine, no UI** | `endy install / upgrade / remove / pin / rollback / doctor / list / info / run`, fully tested. **Done**; see design section 13 |
 | 4 | **TUI shell** ✅ done; see design section 13 | Splash, home, category, detail, theme system, search |
-| 5 | **Flag forms and hand-off** | Forms from manifest, live preview, exec hand-off, history |
+| 5 | **Flag forms and hand-off** ✅ done; see design section 13 | Forms from manifest, live preview, exec hand-off, history |
 | 6 | **Widgets** | Gauges, sparklines, health summary, tool of the day, updates, recents, favourites |
 | 7 | **Apps section** | GUI listing, launch, DMG download, mount, copy to `/Applications`, and launch |
 | 8 | **Packaging** | `install.sh`, per-platform `endy` archives, checksums |

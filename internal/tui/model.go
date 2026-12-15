@@ -33,6 +33,8 @@ const (
 	scrHelp
 	scrAbout
 	scrManage
+	scrMode
+	scrForm
 )
 
 // Options are set by main from flags.
@@ -67,6 +69,8 @@ type Model struct {
 
 	det   *manifest.Tool
 	scenI int
+	modeI int
+	fm    *formState
 
 	q         string
 	hits      []Hit
@@ -224,6 +228,10 @@ func (m *Model) onKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case scrManage:
 		return m.manageKey(k)
+	case scrMode:
+		return m.modeKey(k)
+	case scrForm:
+		return m.formKey(k)
 	}
 	return m, nil
 }
@@ -248,13 +256,14 @@ func (m *Model) ask(prompt string, fn func() tea.Cmd) {
 	m.confirmMsg, m.confirm = prompt+" (y/n)", fn
 }
 
-// runTool hands a run request back to main and quits the menu.
-func (m *Model) runTool(t *manifest.Tool, args []string, sudo bool) tea.Cmd {
+// startRun hands a run request back to main and quits the menu. main records
+// it as the tool's last run, without secrets, and starts the process.
+func (m *Model) startRun(t *manifest.Tool, r Run) tea.Cmd {
 	if err := m.b.CheckRun(t); err != nil {
 		m.note = err.Error()
 		return nil
 	}
-	m.result = &Run{Tool: t.Name, Args: args, Sudo: sudo}
+	m.result = &r
 	return tea.Quit
 }
 

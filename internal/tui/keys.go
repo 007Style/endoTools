@@ -165,9 +165,9 @@ func (m *Model) detailKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "esc", "q", "backspace", "left":
 		m.pop()
 	case "up", "k":
-		m.scenI = clamp(m.scenI-1, 0, len(t.Examples)-1)
+		m.scenI = clamp(m.scenI-1, 0, len(m.scenarios(t))-1)
 	case "down", "j":
-		m.scenI = clamp(m.scenI+1, 0, len(t.Examples)-1)
+		m.scenI = clamp(m.scenI+1, 0, len(m.scenarios(t))-1)
 	case "enter":
 		return m, m.detailEnter(t)
 	case "i", "u":
@@ -207,8 +207,8 @@ func (m *Model) detailKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// detailEnter installs a missing tool, otherwise runs the chosen scenario.
-// Phase 5 replaces the run branch with the flag form.
+// detailEnter installs a missing tool, opens an app, or opens the form for
+// the chosen scenario (design section 8.3).
 func (m *Model) detailEnter(t *manifest.Tool) tea.Cmd {
 	s, _ := m.status(t)
 	if s == NotInstalled {
@@ -217,21 +217,12 @@ func (m *Model) detailEnter(t *manifest.Tool) tea.Cmd {
 		}
 		return nil
 	}
-	var args []string
-	sudo := t.Traits != nil && t.Traits.NeedsSudo
-	if len(t.Examples) > 0 {
-		ex := t.Examples[clamp(m.scenI, 0, len(t.Examples)-1)]
-		args, sudo = ex.Argv, sudo || ex.Sudo
+	if m.isApp(t) {
+		return m.startRun(t, Run{Tool: t.Name})
 	}
-	cmd := strings.TrimSpace(t.Name + " " + strings.Join(args, " "))
-	if sudo {
-		cmd = "sudo " + cmd
-	}
-	if (t.Traits != nil && t.Traits.Destructive) || sudo {
-		m.ask("Run "+cmd+"?", func() tea.Cmd { return m.runTool(t, args, sudo) })
-		return nil
-	}
-	return m.runTool(t, args, sudo)
+	sc := m.scenarios(t)
+	m.openScenario(t, sc[clamp(m.scenI, 0, len(sc)-1)])
+	return nil
 }
 
 // ── search ─────────────────────────────────────────────────────────────
@@ -243,8 +234,13 @@ func (m *Model) searchKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case tea.KeyEnter:
 		if m.hitI < len(m.hits) {
-			m.det, m.scenI = m.hits[m.hitI].Tool, 0
+			h := m.hits[m.hitI]
+			m.det, m.scenI = h.Tool, 0
 			m.scr = scrDetail // replaces search, so Esc goes back to where search was opened
+			// A hit on a flag opens the form with that flag focused.
+			if s, _ := m.status(h.Tool); h.Flag != "" && s != NotInstalled && !m.isApp(h.Tool) {
+				m.openFormFocus(h.Tool, h.Flag)
+			}
 		}
 		return m, nil
 	case tea.KeyUp:

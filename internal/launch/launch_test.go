@@ -150,3 +150,56 @@ func TestRecordWritesHistory(t *testing.T) {
 		t.Errorf("history = %+v", es)
 	}
 }
+
+func secretTool() *manifest.Tool {
+	return &manifest.Tool{Name: "lsx", Install: manifest.Install{Kind: manifest.KindArchive,
+		Bins: []manifest.Bin{{Name: "lsx"}, {Name: "lsx2"}}},
+		Flags: []manifest.Flag{{Flag: "-p", Aliases: []string{"--pass"}, Kind: "string", Arg: "PASS", Secret: true},
+			{Flag: "-n", Kind: "int", Arg: "N"}}}
+}
+
+func TestSecretsAreMaskedByIndexAndStripped(t *testing.T) {
+	tool := secretTool()
+	argv := []string{"lsx", "-n", "3", "--pass", "hunter2", "-p", "x", "file"}
+	if got := secretIndexes(tool, argv); len(got) != 2 || got[0] != 4 || got[1] != 6 {
+		t.Fatalf("indexes = %v", got)
+	}
+	r := Request{Argv: argv, Secret: secretIndexes(tool, argv)}
+	if got := strings.Join(r.Shown(), " "); got != "lsx -n 3 --pass ••• -p ••• file" {
+		t.Errorf("shown = %s", got)
+	}
+	if argv[4] != "hunter2" {
+		t.Error("Shown changed the real argv")
+	}
+	if got := strings.Join(StripSecrets(tool, argv[1:]), " "); got != "-n 3 file" {
+		t.Errorf("stripped = %s", got)
+	}
+}
+
+func TestASecretFlagWithNoValueIsLeftAlone(t *testing.T) {
+	tool := secretTool()
+	if got := secretIndexes(tool, []string{"lsx", "-p"}); len(got) != 0 {
+		t.Errorf("indexes = %v", got)
+	}
+}
+
+func TestBuildBinPicksAnOwnCommandAndRefusesOthers(t *testing.T) {
+	h := home(t)
+	m := &manifest.Manifest{Tools: []manifest.Tool{*secretTool()}}
+	dir := t.TempDir()
+	for _, n := range []string{"lsx", "lsx2"} {
+		if err := os.Symlink(script(t, dir, n, "exit 0"), filepath.Join(h.Bin(), n)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	req, _, err := BuildBin(h, m, "", "lsx", "lsx2", []string{"-n", "1"}, false)
+	if err != nil || req.Argv[0] != "lsx2" {
+		t.Fatalf("req %+v err %v", req, err)
+	}
+	if _, _, err := BuildBin(h, m, "", "lsx", "sh", nil, false); err == nil {
+		t.Error("a command the tool does not own must be refused")
+	}
+	if req, _, err := BuildBin(h, m, "", "lsx", "", nil, false); err != nil || req.Argv[0] != "lsx" {
+		t.Errorf("default bin: %+v %v", req, err)
+	}
+}

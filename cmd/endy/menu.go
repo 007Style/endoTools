@@ -12,6 +12,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/term"
 
+	"github.com/007Style/endoTools/internal/form"
 	"github.com/007Style/endoTools/internal/launch"
 	"github.com/007Style/endoTools/internal/manifest"
 	"github.com/007Style/endoTools/internal/state"
@@ -123,10 +124,15 @@ func (e *env) handOff(r *tui.Run, stay bool) int {
 	if !ok {
 		return exitFound
 	}
-	req, path, err := launch.Build(h, m, e.appsDir, r.Tool, r.Args, stay)
+	req, path, err := launch.BuildBin(h, m, e.appsDir, r.Tool, r.Bin, r.Args, stay)
 	if err != nil {
-		return e.report("run", r.Tool, err)
+		code := e.report("run", r.Tool, err)
+		if code == exitMissing {
+			fmt.Fprintf(e.errw, "endy: try: endy install %s\n", r.Tool)
+		}
+		return code
 	}
+	e.remember(m, h, r)
 	if r.Sudo {
 		sp, err := exec.LookPath("sudo")
 		if err != nil {
@@ -134,12 +140,15 @@ func (e *env) handOff(r *tui.Run, stay bool) int {
 			return exitMissing
 		}
 		req.Argv = append([]string{"sudo", path}, req.Argv[1:]...)
+		for i := range req.Secret {
+			req.Secret[i]++ // "sudo" and the path now come first and the command name is gone
+		}
 		path = sp
 	}
 	if err := launch.Record(h, req); err != nil {
 		fmt.Fprintln(e.errw, "endy: could not write history.log:", err)
 	}
-	fmt.Fprintln(e.out, "$ "+state.QuoteArgv(req.Argv)) // the command, so the user learns it
+	fmt.Fprintln(e.out, "$ "+state.QuoteArgv(req.Shown())) // the command, so the user learns it
 	if stay {
 		ctx, cancel := notifyCtx()
 		defer cancel()
@@ -211,7 +220,7 @@ func (e *env) plainMenu(m *manifest.Manifest, h *state.Home, in io.Reader, out i
 			}
 			tools = cats[n-1].Tools
 		}
-		if res, done := e.plainTools(tools, st, out, ask); done {
+		if res, done := e.plainTools(h, tools, st, out, ask); done {
 			return res, nil
 		}
 	}
@@ -219,7 +228,7 @@ func (e *env) plainMenu(m *manifest.Manifest, h *state.Home, in io.Reader, out i
 
 // plainTools lists tools and handles one choice. done is true when the menu
 // should end (a tool was chosen to run, or input ended).
-func (e *env) plainTools(tools []*manifest.Tool, st *state.State, out io.Writer, ask func(string) (string, bool)) (*tui.Run, bool) {
+func (e *env) plainTools(h *state.Home, tools []*manifest.Tool, st *state.State, out io.Writer, ask func(string) (string, bool)) (*tui.Run, bool) {
 	for {
 		fmt.Fprintln(out)
 		for i, t := range tools {
@@ -250,38 +259,232 @@ func (e *env) plainTools(tools []*manifest.Tool, st *state.State, out io.Writer,
 			fmt.Fprintf(out, "\nNot installed. To install it:  endy install %s\n", t.Name)
 			continue
 		}
-		if len(t.Examples) > 0 {
-			fmt.Fprintln(out, "\nScenarios:")
-			for i, ex := range t.Examples {
-				fmt.Fprintf(out, "  %d) %-40s %s %s\n", i+1, ex.Title, t.Name, strings.Join(ex.Argv, " "))
-			}
+		sc := tui.Scenarios(t, st, e.rememberFlags(h))
+		fmt.Fprintln(out, "\nScenarios:")
+		for i, x := range sc {
+			fmt.Fprintf(out, "  %d) %-40s %s\n", i+1, x.Title, x.Command(t))
 		}
-		a, ok := ask("\nRun which scenario? (number, Enter for none, or type your own arguments): ")
+		if len(sc) == 0 { // an app: it just opens
+			if y, ok := ask("\nOpen it? [Y/n]: "); !ok || strings.EqualFold(y, "n") {
+				if !ok {
+					return nil, true
+				}
+				continue
+			}
+			return &tui.Run{Tool: t.Name}, true
+		}
+		a, ok := ask("\nWhich scenario? (number, Enter for none): ")
 		if !ok {
 			return nil, true
 		}
-		if a == "" {
-			continue
-		}
-		var args []string
-		sudo := t.Traits != nil && t.Traits.NeedsSudo
-		if k := atoiOr(a, 0); k >= 1 && k <= len(t.Examples) {
-			args, sudo = t.Examples[k-1].Argv, sudo || t.Examples[k-1].Sudo
-		} else {
-			args = strings.Fields(a)
-		}
-		cmd := strings.TrimSpace(t.Name + " " + state.QuoteArgv(args))
-		if sudo {
-			cmd = "sudo " + cmd
-		}
-		fmt.Fprintf(out, "\nCommand: %s\n", cmd)
-		if y, ok := ask("Run? [Y/n]: "); !ok || strings.EqualFold(y, "n") {
-			if !ok {
-				return nil, true
+		k := atoiOr(a, 0)
+		if a == "" || k < 1 || k > len(sc) {
+			if a != "" {
+				fmt.Fprintln(out, "Not a choice.")
 			}
 			continue
 		}
-		return &tui.Run{Tool: t.Name, Args: args, Sudo: sudo}, true
+		res, ok, done := e.plainForm(t, sc[k-1], out, ask)
+		if done {
+			return nil, true
+		}
+		if ok {
+			return res, true
+		}
+	}
+}
+
+// plainForm is the flag form for a terminal without a full-screen menu
+// (design section 8.11): one question per row, then the command, then
+// "Run? [Y/n]". It uses the same form package as the full menu, so both
+// validate and quote the same way. done is true when input ended.
+func (e *env) plainForm(t *manifest.Tool, sc tui.Scenario, out io.Writer, ask func(string) (string, bool)) (res *tui.Run, ok, done bool) {
+	goos := e.target.OS
+	var spec *form.Spec
+	var vals form.Values
+	var notes []string
+	switch {
+	case sc.Kind == tui.ScenCustom:
+		mode := ""
+		if len(t.Modes) > 1 {
+			fmt.Fprintln(out, "\nHow do you want to use it?")
+			for i, md := range t.Modes {
+				fmt.Fprintf(out, "  %d) %s\n", i+1, md.Title)
+			}
+			a, more := ask("Choose [1]: ")
+			if !more {
+				return nil, false, true
+			}
+			n := atoiOr(a, 1)
+			if n < 1 || n > len(t.Modes) {
+				fmt.Fprintln(out, "Not a choice.")
+				return nil, false, false
+			}
+			mode = t.Modes[n-1].Name
+		}
+		spec, _ = form.New(t, mode, goos)
+		vals = form.Values{}
+	case sc.Kind == tui.ScenLast && sc.Mode != "":
+		spec, _ = form.New(t, sc.Mode, goos)
+		vals, notes = spec.Seed(sc.Argv)
+	default:
+		spec, vals, notes = form.Fit(t, sc.Argv, goos)
+	}
+	for _, n := range notes {
+		fmt.Fprintln(out, "  (not filled in:", n+")")
+	}
+	sudo := sc.Sudo || spec.NeedsSudo()
+	if sc.Kind == tui.ScenCustom && len(spec.Fields) > 0 {
+		fmt.Fprintln(out, "\n[brackets] show what is set, or the tool's own default (which is not passed). Enter keeps it; a single - clears it.")
+	}
+	if sc.Kind == tui.ScenCustom {
+		// Questions are asked for every row only when the user is building the
+		// command; an example is already filled in and goes straight to Run?.
+		for i := 0; i < len(spec.Fields); i++ {
+			f := spec.Fields[i]
+			ans, more := ask(plainQuestion(f, vals[f.Key]))
+			if !more {
+				return nil, false, true
+			}
+			if msg := plainAnswer(&f, vals, ans); msg != "" {
+				fmt.Fprintln(out, "  "+msg)
+				i-- // ask the same question again
+			}
+		}
+	}
+	for {
+		if errs := spec.Validate(vals); len(errs) > 0 {
+			fmt.Fprintln(out, "\nCannot run yet: "+form.Describe(errs))
+			f := spec.Fields[spec.Index(errs[0].Key)]
+			ans, more := ask(plainQuestion(f, vals[f.Key]))
+			if !more {
+				return nil, false, true
+			}
+			if msg := plainAnswer(&f, vals, ans); msg != "" {
+				fmt.Fprintln(out, "  "+msg)
+			}
+			continue
+		}
+		break
+	}
+	args, _ := spec.Argv(vals)
+	fmt.Fprintf(out, "\nCommand: %s\n", spec.Preview(vals, sudo))
+	prompt := "Run? [Y/n]: "
+	if spec.Destructive() {
+		prompt = "This tool changes things. Run? [y/N]: "
+	}
+	y, more := ask(prompt)
+	if !more {
+		return nil, false, true
+	}
+	yes := strings.EqualFold(y, "y") || (y == "" && !spec.Destructive())
+	if !yes {
+		return nil, false, false
+	}
+	return &tui.Run{Tool: t.Name, Args: args, Sudo: sudo, Mode: spec.ModeName(), Bin: spec.Bin()}, true, false
+}
+
+// plainQuestion is "-full PCT [90]:" for one row.
+func plainQuestion(f form.Field, cur string) string {
+	switch {
+	case f.IsBool():
+		d := "n"
+		if cur == "true" {
+			d = "y"
+		}
+		return fmt.Sprintf("%s  %s? [%s]: ", f.Label, f.Help, d)
+	}
+	hint := f.Arg
+	if f.IsArg {
+		hint = f.Label
+	}
+	if len(f.Choices) > 0 {
+		hint = strings.Join(f.Choices, "|")
+	}
+	show := cur
+	if f.Secret && cur != "" {
+		show = "set"
+	}
+	if show == "" {
+		show = f.Default
+	}
+	req := ""
+	if f.Required {
+		req = " (required)"
+	}
+	if f.Multi {
+		req += " (several, quote any with spaces)"
+	}
+	return fmt.Sprintf("%s %s%s [%s]: ", f.Label, hint, req, show)
+}
+
+// plainAnswer applies one answer to vals. It returns a message when the answer
+// was not understood, and the question should be asked again.
+func plainAnswer(f *form.Field, vals form.Values, ans string) string {
+	if f.IsBool() {
+		switch strings.ToLower(ans) {
+		case "":
+		case "y", "yes":
+			vals[f.Key] = "true"
+		case "n", "no":
+			delete(vals, f.Key)
+		default:
+			return "answer y or n"
+		}
+		return ""
+	}
+	switch ans {
+	case "":
+		return ""
+	case "-":
+		delete(vals, f.Key)
+		return ""
+	}
+	old, had := vals[f.Key]
+	vals[f.Key] = ans
+	if msg := plainCheck(f, vals); msg != "" {
+		if had {
+			vals[f.Key] = old
+		} else {
+			delete(vals, f.Key)
+		}
+		return msg
+	}
+	return ""
+}
+
+// plainCheck validates only the row just answered, so one wrong answer does
+// not report problems in rows the user has not reached.
+func plainCheck(f *form.Field, vals form.Values) string {
+	solo := &form.Spec{Fields: []form.Field{*f}}
+	if errs := solo.Validate(form.Values{f.Key: vals[f.Key]}); len(errs) > 0 {
+		return errs[0].Msg
+	}
+	return ""
+}
+
+// rememberFlags is config.toml's remember_flags.
+func (e *env) rememberFlags(h *state.Home) bool {
+	c, _ := h.LoadConfig()
+	return c.RememberFlags
+}
+
+// remember saves the arguments of this run for next time, without secrets.
+func (e *env) remember(m *manifest.Manifest, h *state.Home, r *tui.Run) {
+	if !e.rememberFlags(h) {
+		return
+	}
+	t := m.Find(r.Tool)
+	if t == nil || r.Tool == "" {
+		return
+	}
+	st, err := h.Load()
+	if err != nil {
+		return
+	}
+	st.SetLast(r.Tool, r.Mode, launch.StripSecrets(t, r.Args))
+	if err := h.Save(st); err != nil {
+		fmt.Fprintln(e.errw, "endy: could not remember these options:", err)
 	}
 }
 

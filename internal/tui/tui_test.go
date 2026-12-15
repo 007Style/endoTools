@@ -30,10 +30,14 @@ type fake struct {
 	opened   []string
 	installs []string
 	removes  []string
+	copied   []string
+	copyErr  error
 	failOn   string
 	runErr   error
 	gate     chan struct{} // when set, Install waits for it to close
 }
+
+var one, hundred = 1, 100
 
 func tl(name, cat, ver string, ex ...manifest.Example) manifest.Tool {
 	return manifest.Tool{Name: name, Title: name + " title", Category: cat, Summary: name + " summary", Version: ver,
@@ -44,6 +48,14 @@ func tl(name, cat, ver string, ex ...manifest.Example) manifest.Tool {
 }
 
 func newFake() *fake {
+	disk := tl("lsdisk", "Storage", "1.1.0", manifest.Example{Title: "Anything about to fill up?", Argv: []string{"-w"}},
+		manifest.Example{Title: "Which disk is busy?", Argv: []string{"-io", "5"}})
+	disk.Flags = []manifest.Flag{
+		{Flag: "-w", Kind: "bool", Help: "only mounts with problems"},
+		{Flag: "-v", Kind: "bool", Help: "show mount options"},
+		{Flag: "-full", Kind: "int", Arg: "PCT", Min: &one, Max: &hundred, Default: "90", Help: "full threshold"},
+		{Flag: "-io", Kind: "int", Arg: "SECONDS", Help: "sample throughput"},
+		{Flag: "-t", Kind: "duration", Arg: "DUR", Help: "timeout"}}
 	apps := tl("beeMon", "Apps", "1.0.0")
 	apps.Install.Kind = manifest.KindDMG
 	macOnly := tl("macy", "Apps", "1.0.0")
@@ -51,8 +63,7 @@ func newFake() *fake {
 	f := &fake{
 		m: &manifest.Manifest{Bundle: "1.0.0", Categories: []string{"Network", "Storage", "Apps"}, Tools: []manifest.Tool{
 			tl("lsports", "Network", "1.0.0"), tl("lstcp", "Network", "1.0.0"),
-			tl("lsdisk", "Storage", "1.1.0", manifest.Example{Title: "Anything about to fill up?", Argv: []string{"-w"}},
-				manifest.Example{Title: "Which disk is busy?", Argv: []string{"-io", "5"}}),
+			disk,
 			apps, macOnly}},
 		tg:  platform.Target{OS: "linux", Arch: "amd64"},
 		st:  state.New(),
@@ -133,6 +144,10 @@ func (f *fake) Help(_ context.Context, t *manifest.Tool) (string, error) {
 }
 func (f *fake) Open(u string) error           { f.opened = append(f.opened, u); return nil }
 func (f *fake) CheckRun(*manifest.Tool) error { return f.runErr }
+func (f *fake) Copy(text string) error {
+	f.copied = append(f.copied, text)
+	return f.copyErr
+}
 
 func (f *fake) installed(name, ver string) {
 	f.st.Installed[name] = state.Installed{Version: ver, Verified: true, InstalledAt: "2026-12-07T20:47:00Z"}
@@ -437,7 +452,7 @@ func TestRemoveNeedsConfirmation(t *testing.T) {
 	}
 }
 
-func TestDetailRunHandsBackARequest(t *testing.T) {
+func TestDetailEnterOpensTheFormFilledFromTheScenario(t *testing.T) {
 	f := newFake()
 	f.installed("lsdisk", "1.1.0")
 	m := newModel(f)
@@ -445,10 +460,19 @@ func TestDetailRunHandsBackARequest(t *testing.T) {
 	if m.det == nil || m.det.Name != "lsdisk" {
 		t.Fatalf("det = %v", m.det)
 	}
-	press(m, "down") // second scenario
+	press(m, "down") // second scenario: -io 5
+	if c := press(m, "enter"); c != nil || m.scr != scrForm {
+		t.Fatalf("Enter on a scenario should open the form, not run: scr %v cmd %v", m.scr, c)
+	}
+	if m.Result() != nil {
+		t.Fatal("the form ran something before Run was chosen")
+	}
+	if !strings.Contains(text(m), "lsdisk -io 5") {
+		t.Errorf("command preview missing:\n%s", text(m))
+	}
 	c := press(m, "enter")
 	if c == nil {
-		t.Fatal("Enter on an installed tool should quit with a run request")
+		t.Fatal("Enter in a valid form should quit with a run request")
 	}
 	r := m.Result()
 	if r == nil || r.Tool != "lsdisk" || strings.Join(r.Args, " ") != "-io 5" {
@@ -475,7 +499,7 @@ func TestRunBlockedByBackendShowsReason(t *testing.T) {
 	f.installed("lsdisk", "1.1.0")
 	f.runErr = errors.New("lsdisk: link points at a file that no longer exists")
 	m := newModel(f)
-	press(m, "down", "right", "enter", "enter")
+	press(m, "down", "right", "enter", "enter", "enter")
 	if m.Result() != nil || !strings.Contains(m.note, "no longer exists") {
 		t.Errorf("note %q result %+v", m.note, m.Result())
 	}
@@ -706,5 +730,335 @@ func TestStripMD(t *testing.T) {
 		if got := stripMD(in); got != want {
 			t.Errorf("stripMD(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+// ── Phase 5: the flag form ─────────────────────────────────────────────
+
+// formModel opens lsdisk's blank form ("Choose the options yourself").
+func formModel(t *testing.T, f *fake) *Model {
+	t.Helper()
+	f.installed("lsdisk", "1.1.0")
+	m := newModel(f)
+	press(m, "down", "right", "enter") // Storage → lsdisk detail
+	press(m, "down", "down", "enter")  // third scenario: the blank form
+	if m.scr != scrForm {
+		t.Fatalf("scr = %v", m.scr)
+	}
+	return m
+}
+
+func TestFormTypingBuildsTheCommandAndRuns(t *testing.T) {
+	m := formModel(t, newFake())
+	if !strings.Contains(text(m), "✔ valid") || !strings.Contains(text(m), "Command   lsdisk") {
+		t.Fatalf("blank form:\n%s", text(m))
+	}
+	press(m, " ")            // -w checked (the first row is a bool)
+	press(m, "down", "down") // rows are -w -v -full -io -t, so this is -full
+	if f := m.focused(); f == nil || f.Key != "-full" {
+		t.Fatalf("focus = %+v", f)
+	}
+	press(m, "7", "0")
+	v := text(m)
+	if !strings.Contains(v, "lsdisk -w -full 70") {
+		t.Errorf("preview:\n%s", v)
+	}
+	press(m, "enter")
+	r := m.Result()
+	if r == nil || strings.Join(r.Args, " ") != "-w -full 70" || r.Bin != "lsdisk" {
+		t.Errorf("result = %+v", r)
+	}
+}
+
+func TestFormInvalidValueBlocksRunAndFocusesTheRow(t *testing.T) {
+	m := formModel(t, newFake())
+	press(m, "down", "down", "2", "0", "0") // -full 200: over the max of 100
+	if !strings.Contains(text(m), "✖ -full: must be at most 100") {
+		t.Fatalf("error line missing:\n%s", text(m))
+	}
+	press(m, "up", "up") // move away, then try to run
+	if press(m, "enter") != nil || m.Result() != nil {
+		t.Fatal("an invalid form ran")
+	}
+	if f := m.focused(); f == nil || f.Key != "-full" {
+		t.Errorf("focus should move to the bad row, got %+v", f)
+	}
+	if !strings.Contains(m.note, "at most 100") {
+		t.Errorf("note = %q", m.note)
+	}
+	press(m, "backspace", "backspace", "backspace", "5", "0")
+	if !strings.Contains(text(m), "✔ valid") {
+		t.Errorf("fixed form should be valid:\n%s", text(m))
+	}
+}
+
+func TestFormBackspaceClearAndEsc(t *testing.T) {
+	m := formModel(t, newFake())
+	press(m, "down", "down", "9", "9", "backspace")
+	if m.fm.vals["-full"] != "9" {
+		t.Errorf("vals = %v", m.fm.vals)
+	}
+	_, _ = m.Update(tea.KeyMsg{Type: tea.KeyCtrlU})
+	if _, ok := m.fm.vals["-full"]; ok {
+		t.Error("Ctrl+U did not clear the row")
+	}
+	press(m, "esc")
+	if m.scr != scrDetail || m.fm != nil {
+		t.Errorf("Esc left scr %v fm %v", m.scr, m.fm)
+	}
+}
+
+func TestFormCopyUsesTheBackendAndShowsTheCommand(t *testing.T) {
+	f := newFake()
+	m := formModel(t, f)
+	press(m, " ", "c") // on a bool row: c copies
+	if len(f.copied) != 1 || f.copied[0] != "lsdisk -w" {
+		t.Errorf("copied = %q", f.copied)
+	}
+	if !strings.Contains(m.note, "copied: lsdisk -w") {
+		t.Errorf("note = %q", m.note)
+	}
+	f.copyErr = errors.New("no clipboard")
+	press(m, "c")
+	if !strings.Contains(m.note, "no clipboard") {
+		t.Errorf("note = %q", m.note)
+	}
+}
+
+func TestFormTextRowTypesCAndSpacesNormally(t *testing.T) {
+	m := formModel(t, newFake())
+	// -t is a duration row; typing "c" must be text, not "copy".
+	press(m, "down", "down", "down", "down")
+	if f := m.focused(); f.Key != "-t" {
+		t.Fatalf("focus = %s", f.Key)
+	}
+	press(m, "c")
+	if m.fm.vals["-t"] != "c" {
+		t.Errorf("vals = %v", m.fm.vals)
+	}
+}
+
+func TestFormScenarioFillsBoolsAndKeepsSudoOutOfArgs(t *testing.T) {
+	f := newFake()
+	f.m.Tools[2].Examples = append(f.m.Tools[2].Examples, manifest.Example{Title: "as root", Argv: []string{"-w"}, Sudo: true})
+	f.installed("lsdisk", "1.1.0")
+	m := newModel(f)
+	press(m, "down", "right", "enter", "down", "down", "enter") // third: "as root"
+	if !strings.Contains(text(m), "sudo lsdisk -w") || !strings.Contains(text(m), "runs with sudo") {
+		t.Fatalf("sudo not shown:\n%s", text(m))
+	}
+	press(m, "enter")
+	if m.confirm == nil || !strings.Contains(m.confirmMsg, "sudo lsdisk -w") {
+		t.Fatalf("a sudo run must be confirmed with the final command: %q", m.confirmMsg)
+	}
+	press(m, "y")
+	r := m.Result()
+	if r == nil || !r.Sudo || strings.Join(r.Args, " ") != "-w" {
+		t.Errorf("result = %+v", r)
+	}
+}
+
+func TestDestructiveToolConfirmsWithTheFinalCommand(t *testing.T) {
+	f := newFake()
+	f.m.Tools[2].Traits = &manifest.Traits{Destructive: true}
+	m := formModel(t, f)
+	press(m, " ", "enter")
+	if m.confirm == nil || !strings.Contains(m.confirmMsg, "Run lsdisk -w?") {
+		t.Fatalf("confirm = %q", m.confirmMsg)
+	}
+	press(m, "n")
+	if m.Result() != nil || m.note != "cancelled" {
+		t.Errorf("a declined confirmation ran: note %q", m.note)
+	}
+}
+
+func TestSecretFieldIsMaskedOnScreenAndInTheCommand(t *testing.T) {
+	f := newFake()
+	f.m.Tools[2].Flags = append(f.m.Tools[2].Flags, manifest.Flag{Flag: "-p", Kind: "string", Arg: "PASS", Secret: true, Help: "password"})
+	m := formModel(t, f)
+	press(m, "down", "down", "down", "down", "down") // -p
+	if f := m.focused(); f.Key != "-p" {
+		t.Fatalf("focus = %s", f.Key)
+	}
+	press(m, "h", "u", "n", "t", "e", "r", "2")
+	v := text(m)
+	if strings.Contains(v, "hunter2") {
+		t.Fatalf("the secret is on screen:\n%s", v)
+	}
+	if !strings.Contains(v, "•••••••") || !strings.Contains(v, "-p •••") {
+		t.Errorf("mask missing:\n%s", v)
+	}
+	_, _ = m.Update(tea.KeyMsg{Type: tea.KeyCtrlY}) // "c" would be typed into a text row
+	for _, c := range f.copied {
+		if strings.Contains(c, "hunter2") {
+			t.Errorf("the secret was copied: %q", c)
+		}
+	}
+	if len(f.copied) != 1 || f.copied[0] != "lsdisk -p •••" {
+		t.Errorf("copied = %q", f.copied)
+	}
+	press(m, "enter")
+	if r := m.Result(); r == nil || strings.Join(r.Args, " ") != "-p hunter2" {
+		t.Errorf("the real value must still reach the tool: %+v", r)
+	}
+}
+
+func TestSearchHitOnAFlagOpensTheFormWithThatFlagFocused(t *testing.T) {
+	f := newFake()
+	f.installed("lsdisk", "1.1.0")
+	m := newModel(f)
+	press(m, "/", "t", "h", "r", "o", "u", "g", "h", "p", "u", "t") // "sample throughput" is -io's help
+	if len(m.hits) == 0 || m.hits[0].Flag != "-io" {
+		t.Fatalf("hits = %+v", m.hits)
+	}
+	press(m, "enter")
+	if m.scr != scrForm || m.focused().Key != "-io" {
+		t.Errorf("scr %v focus %+v", m.scr, m.focused())
+	}
+	press(m, "esc")
+	if m.scr != scrDetail {
+		t.Errorf("Esc from the form should land on the detail, got %v", m.scr)
+	}
+}
+
+func TestSearchHitOnANotInstalledToolOpensTheDetailOnly(t *testing.T) {
+	m := newModel(newFake())
+	press(m, "/", "t", "h", "r", "o", "u", "g", "h", "p", "u", "t", "enter")
+	if m.scr != scrDetail {
+		t.Errorf("scr = %v", m.scr)
+	}
+}
+
+func TestEnumRowCyclesWithArrows(t *testing.T) {
+	f := newFake()
+	f.m.Tools[2].Flags = append(f.m.Tools[2].Flags, manifest.Flag{Flag: "-sort", Kind: "enum", Choices: []string{"name", "size"}})
+	m := formModel(t, f)
+	press(m, "down", "down", "down", "down", "down") // -sort
+	press(m, "right")
+	if m.fm.vals["-sort"] != "name" {
+		t.Fatalf("vals = %v", m.fm.vals)
+	}
+	press(m, "right", "right")
+	if _, ok := m.fm.vals["-sort"]; ok {
+		t.Errorf("cycling past the last choice should unset it: %v", m.fm.vals)
+	}
+	press(m, "left")
+	if m.fm.vals["-sort"] != "size" {
+		t.Errorf("vals = %v", m.fm.vals)
+	}
+}
+
+func modeFake() *fake {
+	f := newFake()
+	d := &f.m.Tools[2]
+	d.Flags = append(d.Flags, manifest.Flag{Flag: "-e", Kind: "bool"}, manifest.Flag{Flag: "-f", Kind: "path", Arg: "FILE", Help: "a saved log"})
+	d.Modes = []manifest.Mode{
+		{Name: "live", Title: "Watch live", Flags: []string{"-v"}, Fixed: []string{"-e"}},
+		{Name: "file", Title: "Analyse a log", Flags: []string{"-f"}, Required: []string{"-f"}},
+	}
+	f.installed("lsdisk", "1.1.0")
+	return f
+}
+
+func TestToolWithModesAsksWhichOneFirst(t *testing.T) {
+	f := modeFake()
+	m := newModel(f)
+	press(m, "down", "right", "enter")
+	// examples are -w and -io 5, the blank form is third
+	press(m, "down", "down", "enter")
+	if m.scr != scrMode || !strings.Contains(text(m), "Analyse a log") {
+		t.Fatalf("scr %v:\n%s", m.scr, text(m))
+	}
+	press(m, "down", "enter")
+	if m.scr != scrForm || m.fm.spec.ModeName() != "file" {
+		t.Fatalf("scr %v mode %q", m.scr, m.fm.spec.ModeName())
+	}
+	// -f is required in this mode: running is blocked until it is filled
+	if !strings.Contains(text(m), "✖ -f: required") {
+		t.Errorf("required row not reported:\n%s", text(m))
+	}
+	press(m, "enter")
+	if m.Result() != nil {
+		t.Fatal("ran without the required flag")
+	}
+	press(m, "/", "t", "m", "p", "/", "x") // not a command: the keys are text for the focused row
+	press(m, "enter")
+	r := m.Result()
+	if r == nil || r.Mode != "file" || strings.Join(r.Args, " ") != "-f /tmp/x" {
+		t.Errorf("result = %+v", r)
+	}
+}
+
+func TestEveryFormScreenFitsAt80x24(t *testing.T) {
+	f := modeFake()
+	f.m.Tools[2].Flags = append(f.m.Tools[2].Flags, manifest.Flag{Flag: "-p", Kind: "string", Arg: "PASS", Secret: true,
+		Help: "a very long help text that must be cut at the edge of the box rather than wrap onto another line and break the layout"})
+	m := newModel(f)
+	check := func(name string) {
+		t.Helper()
+		lines := strings.Split(m.View(), "\n")
+		if len(lines) != 24 {
+			t.Errorf("%s: %d lines", name, len(lines))
+		}
+		for i, l := range lines {
+			if w := lipglossWidth(ansiRE.ReplaceAllString(l, "")); w != 80 {
+				t.Errorf("%s: line %d is %d wide: %q", name, i, w, ansiRE.ReplaceAllString(l, ""))
+				return
+			}
+		}
+	}
+	press(m, "down", "right", "enter")
+	check("detail")
+	press(m, "down", "down", "enter")
+	check("mode picker")
+	press(m, "enter")
+	check("form, first mode")
+	press(m, "down", "down", "down", "x", "y", "z")
+	check("form, long text")
+	press(m, "esc", "esc", "esc") // back to home
+	press(m, "esc")
+}
+
+func TestLastRunIsOfferedFirstWhenRemembered(t *testing.T) {
+	f := newFake()
+	f.installed("lsdisk", "1.1.0")
+	f.st.SetLast("lsdisk", "", []string{"-full", "70"})
+	m := newModel(f)
+	press(m, "down", "right", "enter")
+	if !strings.Contains(text(m), "Last time") || !strings.Contains(text(m), "lsdisk -full 70") {
+		t.Fatalf("detail:\n%s", text(m))
+	}
+	press(m, "enter")
+	if m.scr != scrForm || m.fm.vals["-full"] != "70" {
+		t.Errorf("scr %v vals %v", m.scr, m.fm.vals)
+	}
+	// with remember_flags off nothing is offered
+	f.cfg.RememberFlags = false
+	m = newModel(f)
+	press(m, "down", "right", "enter")
+	if strings.Contains(text(m), "Last time") {
+		t.Error("remember_flags=false still offers the last run")
+	}
+}
+
+func TestAppsOpenWithoutAForm(t *testing.T) {
+	f := newFake()
+	f.installed("beeMon", "1.0.0")
+	m := newModel(f)
+	press(m, "down", "down", "right", "enter") // Apps → beeMon
+	if m.det == nil || m.det.Name != "beeMon" {
+		t.Fatalf("det = %v", m.det)
+	}
+	press(m, "enter")
+	if r := m.Result(); r == nil || r.Tool != "beeMon" || len(r.Args) != 0 {
+		t.Errorf("result = %+v", r)
+	}
+}
+
+func TestNoFormScreenTouchesTheDisk(t *testing.T) {
+	// formscreen.go is covered by TestTUIImportsNoIO and TestNoColourLiteralsOutsideTheme;
+	// this just makes sure the file exists so the two tests really cover it.
+	if _, err := os.Stat("formscreen.go"); err != nil {
+		t.Fatal(err)
 	}
 }

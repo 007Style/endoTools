@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "bundle": "1.0.0",
-  "generated": "2026-12-13T22:52:16Z",
+  "generated": "2026-12-15T14:36:02Z",
   "categories": [
     "Network",
     "Processes",
@@ -645,7 +645,8 @@
           "name": "HOST",
           "kind": "host",
           "required": true,
-          "help": "Probe a server (port defaults to 443; URLs and [::1]:port accepted)"
+          "variadic": true,
+          "help": "Servers to probe: HOST or HOST:PORT (port defaults to 443; URLs and [::1]:port accepted)"
         },
         {
           "name": "FILE",
@@ -4205,7 +4206,8 @@
           "flag": "-p",
           "kind": "string",
           "arg": "PASS",
-          "help": "Password (overrides QCRYPT_PASSWORD env var)"
+          "help": "Password (overrides QCRYPT_PASSWORD env var)",
+          "secret": true
         },
         {
           "flag": "-o",
