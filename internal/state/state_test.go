@@ -126,3 +126,37 @@ func TestHistoryRotates(t *testing.T) {
 		t.Fatalf("new log not fresh: %d bytes", fi.Size())
 	}
 }
+
+func TestSaveTheme(t *testing.T) {
+	h, _ := Open(t.TempDir())
+	if err := h.SaveTheme("amber"); err != nil {
+		t.Fatal(err)
+	}
+	if c, _ := h.LoadConfig(); c.Theme != "amber" {
+		t.Errorf("theme = %q", c.Theme)
+	}
+	// Other keys, comments and spacing survive a change.
+	os.WriteFile(h.ConfigPath(), []byte("# mine\nsplash = false\n  theme   = \"dark\"  # old\nwidgets = [\"clock\"]\n"), 0o644)
+	if err := h.SaveTheme("matrix"); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(h.ConfigPath())
+	for _, want := range []string{"# mine", "splash = false", `theme = "matrix"`, `widgets = ["clock"]`} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("config lost %q:\n%s", want, b)
+		}
+	}
+	if strings.Count(string(b), "theme") != 1 {
+		t.Errorf("theme written twice:\n%s", b)
+	}
+	// A file with no theme line gets one, and keeps everything else.
+	os.WriteFile(h.ConfigPath(), []byte("splash = false\n"), 0o644)
+	h.SaveTheme("light")
+	c, _ := h.LoadConfig()
+	if c.Theme != "light" || c.Splash {
+		t.Errorf("config = %+v", c)
+	}
+	if err := h.SaveTheme("neon"); err == nil {
+		t.Error("an unknown theme was accepted")
+	}
+}

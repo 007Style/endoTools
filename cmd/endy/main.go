@@ -1,5 +1,5 @@
-// Command endy is the endoTools menu and manager. This is the phase 3 build:
-// the engine commands without the TUI, which comes later.
+// Command endy is the endoTools menu and manager: a full-screen menu, a plain
+// numbered menu, and the engine commands behind both.
 package main
 
 import (
@@ -25,6 +25,8 @@ var version = "1.0.0-dev"
 const usage = `endy - the endoTools menu and manager
 
 Usage:
+  endy [--plain] [--theme NAME] [--no-splash] [--stay]
+                                    open the menu (needs a terminal); also: endy menu
   endy list [-c CATEGORY] [-p]      list tools (-p: only those that run on this machine)
   endy info TOOL                    show everything the manifest knows about a tool
   endy lint [-live] [-f FILE]       check the manifest (-live also checks GitHub releases)
@@ -49,11 +51,17 @@ func run(args []string, out, errw io.Writer) int {
 
 func runEnv(e *env, args []string) int {
 	out, errw := e.out, e.errw
-	if len(args) == 0 {
-		fmt.Fprint(errw, usage)
-		return 2
+	if len(args) == 0 || strings.HasPrefix(args[0], "-") && args[0] != "-V" && args[0] != "-h" {
+		// With no command, endy opens the menu. Bare flags such as --plain go to it too.
+		if len(args) == 0 && !isTTY(os.Stdin) {
+			fmt.Fprint(errw, usage)
+			return 2
+		}
+		return e.cmdMenu(args)
 	}
 	switch args[0] {
+	case "menu":
+		return e.cmdMenu(args[1:])
 	case "list":
 		return cmdList(args[1:], out, errw)
 	case "info":

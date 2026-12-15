@@ -3,6 +3,7 @@ package state
 import (
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/BurntSushi/toml"
@@ -69,4 +70,27 @@ func contains(l []string, s string) bool {
 		}
 	}
 	return false
+}
+
+var themeLine = regexp.MustCompile(`(?m)^[ \t]*theme[ \t]*=.*$`)
+
+// SaveTheme sets theme in config.toml and leaves every other line, comment and
+// key as it was. A missing file is created.
+func (h *Home) SaveTheme(name string) error {
+	if !contains(Themes, name) {
+		return fmt.Errorf("unknown theme %q", name)
+	}
+	line := fmt.Sprintf("theme = %q", name)
+	b, err := os.ReadFile(h.ConfigPath())
+	switch {
+	case os.IsNotExist(err):
+		b = []byte(line + "\n")
+	case err != nil:
+		return err
+	case themeLine.Match(b):
+		b = themeLine.ReplaceAllLiteral(b, []byte(line))
+	default:
+		b = append([]byte(line+"\n"), b...)
+	}
+	return WriteFileAtomic(h.ConfigPath(), b, 0o644)
 }
